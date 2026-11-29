@@ -71,18 +71,32 @@ jobs:
             echo "skip_bump=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Bump version, commit, tag, push
+      - name: Bump version on release branch, tag
         if: steps.version.outputs.skip_bump != 'true'
+        env:
+          CI_TOKEN: ${{ secrets.KOTOSHU_CI_PAT_TOKEN }}
         run: |
           NEXT="${{ steps.version.outputs.next }}"
-          sed -i -E "s/VERSION = [\"'][0-9.]+[\"']/VERSION = \"${NEXT}\"/" lib/kotoshu/server/version.rb
-          git config user.name  "${{ github.actor }}"
-          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          BRANCH="release/v${NEXT}"
+          git config user.name  "kotoshu-ci"
+          git config user.email "297581192+kotoshu-ci@users.noreply.github.com"
+sed -i -E "s/VERSION = [\"'][0-9.]+[\"']/VERSION = \"${NEXT}\"/" lib/kotoshu/server/version.rb
+          git checkout -b "$BRANCH"
           git add lib/kotoshu/server/version.rb
-          git commit -m "chore: bump VERSION to ${NEXT} for release"
-          git tag "v${NEXT}"
-          git push origin "${{ github.ref_name }}"
-          git push origin "v${NEXT}"
+          git commit -m "chore: bump VERSION to ${{NEXT}} for release"
+          git push "https://x-access-token:${{CI_TOKEN}}@github.com/kotoshu/kotoshu-server.git" "$BRANCH"
+          git tag "v${{NEXT}}"
+          git push "https://x-access-token:${{CI_TOKEN}}@github.com/kotoshu/kotoshu-server.git" "v${{NEXT}}"
+
+      - name: Open the version-sync PR back to main
+        if: steps.version.outputs.skip_bump != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.KOTOSHU_CI_PAT_TOKEN }}
+        run: |
+          NEXT="${{ steps.version.outputs.next }}"
+          gh pr create --head "release/v${{NEXT}}" --base main \
+            --title "chore: sync VERSION to ${{NEXT}} (release)" \
+            --body "Automated version-bump sync from the release/v${{NEXT}} branch (kotoshu-ci)."
 
       - name: Build gem
         run: gem build kotoshu-server.gemspec
