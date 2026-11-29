@@ -76,27 +76,29 @@ jobs:
         env:
           CI_TOKEN: ${{ secrets.KOTOSHU_CI_PAT_TOKEN }}
         run: |
-          NEXT="${{{ steps.version.outputs.next }}}"
-          BRANCH="release/v${{NEXT}}"
+          NEXT="${{ steps.version.outputs.next }}"
+          BRANCH="release/v${NEXT}"
+          # Identity: the repository's real CI account (kotoshu-ci).
           git config user.name  "kotoshu-ci"
           git config user.email "297581192+kotoshu-ci@users.noreply.github.com"
-          sed -i -E "s/VERSION = ['\"][0-9.]+['\"]/VERSION = \"${NEXT}\"/" lib/kotoshu/server/version.rb
+          # Rewrite lib/kotoshu/server/version.rb in place.
+          sed -i -E "s/VERSION = ['\"][0-9.]+['\"]/VERSION = \"${NEXT}\"/" lib/kotoshu/server/version.rb lib/kotoshu/server/version.rb
           git checkout -b "$BRANCH"
           git add lib/kotoshu/server/version.rb
           git commit -m "chore: bump VERSION to ${NEXT} for release"
-          git push "https://x-access-token:${CI_TOKEN}@github.com/kotoshu/kotoshu-server.git" "$BRANCH"
+          git push "https://x-access-token:${CI_TOKEN}@github.com/kotoshu/kotoshu-server" "$BRANCH"
           git tag "v${NEXT}"
-          git push "https://x-access-token:${CI_TOKEN}@github.com/kotoshu/kotoshu-server.git" "v${NEXT}"
+          git push "https://x-access-token:${CI_TOKEN}@github.com/kotoshu/kotoshu-server" "v${NEXT}"
 
       - name: Open the version-sync PR back to main
         if: steps.version.outputs.skip_bump != 'true'
         env:
           GH_TOKEN: ${{ secrets.KOTOSHU_CI_PAT_TOKEN }}
         run: |
-          NEXT="${{{ steps.version.outputs.next }}}"
-          gh pr create --head "release/v${{NEXT}}" --base main \
-            --title "chore: sync VERSION to ${{NEXT}} (release)" \
-            --body "Automated version-bump sync from the release/v${{NEXT}} branch (kotoshu-ci)."
+          NEXT="${{ steps.version.outputs.next }}"
+          gh pr create --head "release/v${NEXT}" --base main \
+            --title "chore: sync VERSION to ${NEXT} (release)" \
+            --body "Automated version-bump sync from the release/v${NEXT} branch (authored by kotoshu-ci). Merge after the release lands so the next release computes CURRENT correctly."
 
       - name: Build gem
         run: gem build kotoshu-server.gemspec
