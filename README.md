@@ -74,6 +74,25 @@ the default fluency tier (the full tier is far larger), plus
 one-time model load on the first model-enabled request. Listing the
 language in `KOTOSHU_SERVER_MODEL_LANGS` warms it at boot instead.
 
+
+## Grammar checking (rules, bundled)
+
+`POST /v1/check` accepts an optional `"grammar": true` flag. Grammar
+checking is rule-only: the rule tiers bundle with the gem for
+fourteen languages, no setup step and no downloads. The response
+gains `grammar_errors` — each carries the `rule_id`, the character
+`start_offset` and `end_offset`, the `message`, and the
+`suggestions` array.
+
+```bash
+curl -X POST http://127.0.0.1:9292/v1/check \
+  -H "Content-Type: application/json" \
+  -d '{"text": "Das ist der Standart.", "language": "de", "grammar": true}'
+```
+
+Requires kotoshu >= 1.0.9 (the release that ships the rule tiers);
+on older gems the flag is ignored.
+
 ## Language detection
 
 `POST /v1/detect` reports which engine answered in the `engine`
@@ -100,7 +119,7 @@ the installed gem — the 0.1.1 behavior, byte for byte.
 | `GET` | `/v1/health` | — | `{ status, ready, timestamp }` |
 | `GET` | `/v1/version` | — | `{ server, kotoshu, ruby }` |
 | `GET` | `/v1/languages` | — | `{ cached, supported, model }` |
-| `POST` | `/v1/check` | `{ text, language?, format?, model? }` | `{ file, word_count, errors: [...] }` |
+| `POST` | `/v1/check` | `{ text, language?, format?, model?, grammar? }` | `{ file, word_count, errors: [...], grammar_errors: [...] }` |
 | `POST` | `/v1/suggest` | `{ word, language?, max? }` | `{ word, suggestions: [...] }` |
 | `POST` | `/v1/detect` | `{ text }` | `{ language, confidence, engine }` |
 
