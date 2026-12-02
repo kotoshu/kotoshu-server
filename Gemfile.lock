@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    kotoshu-server (1.2.0)
+    kotoshu-server (1.2.1)
       kotoshu (~> 1.0)
       logger (~> 1.0)
       puma (~> 6.4)
@@ -36,32 +36,26 @@ GEM
     ffi (1.17.4-x86_64-linux-gnu)
     ffi (1.17.4-x86_64-linux-musl)
     json (2.21.2)
-    kotoshu (1.0.9)
+    kotoshu (1.0.10)
       leptris (~> 1.9)
       lutaml-model (~> 0.8)
       moxml (~> 0.5)
       rb_sys (~> 0.9)
       rubyzip (>= 2.3, < 4)
       thor (~> 1.0)
-    kotoshu (1.0.9-aarch64-linux)
+    kotoshu (1.0.10-aarch64-linux)
       leptris (~> 1.9)
       lutaml-model (~> 0.8)
       moxml (~> 0.5)
       rubyzip (>= 2.3, < 4)
       thor (~> 1.0)
-    kotoshu (1.0.9-arm64-darwin)
+    kotoshu (1.0.10-arm64-darwin)
       leptris (~> 1.9)
       lutaml-model (~> 0.8)
       moxml (~> 0.5)
       rubyzip (>= 2.3, < 4)
       thor (~> 1.0)
-    kotoshu (1.0.9-x86_64-darwin)
-      leptris (~> 1.9)
-      lutaml-model (~> 0.8)
-      moxml (~> 0.5)
-      rubyzip (>= 2.3, < 4)
-      thor (~> 1.0)
-    kotoshu (1.0.9-x86_64-linux)
+    kotoshu (1.0.10-x86_64-linux)
       leptris (~> 1.9)
       lutaml-model (~> 0.8)
       moxml (~> 0.5)
@@ -89,7 +83,7 @@ GEM
       bigdecimal
       strscan (>= 3.1.1)
     logger (1.7.0)
-    lutaml-model (0.8.197)
+    lutaml-model (0.8.198)
       base64 (>= 0.1.1)
       bigdecimal
       canon
@@ -101,7 +95,7 @@ GEM
       rubyzip (~> 3.7)
       thor (~> 1.4)
     memo_wise (1.13.0)
-    moxml (0.6.32)
+    moxml (0.6.33)
     mustermann (3.1.1)
     nio4r (2.7.5)
     ostruct (0.6.3)
@@ -183,21 +177,21 @@ GEM
     unicode-name (1.15.1)
       unicode-types (~> 1.12)
     unicode-types (1.12.0)
-    yeptris (0.6.101.0-aarch64-linux)
+    yeptris (0.6.104.0-aarch64-linux)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-aarch64-linux-musl)
+    yeptris (0.6.104.0-aarch64-linux-musl)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-arm-linux-eabihf)
+    yeptris (0.6.104.0-arm-linux-eabihf)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-arm-linux-musleabihf)
+    yeptris (0.6.104.0-arm-linux-musleabihf)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-arm64-darwin)
+    yeptris (0.6.104.0-arm64-darwin)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-x86_64-darwin)
+    yeptris (0.6.104.0-x86_64-darwin)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-x86_64-linux)
+    yeptris (0.6.104.0-x86_64-linux)
       ffi (~> 1.15)
-    yeptris (0.6.101.0-x86_64-linux-musl)
+    yeptris (0.6.104.0-x86_64-linux-musl)
       ffi (~> 1.15)
 
 PLATFORMS
@@ -237,12 +231,11 @@ CHECKSUMS
   ffi (1.17.4-x86_64-linux-gnu) sha256=9d3db14c2eae074b382fa9c083fe95aec6e0a1451da249eab096c34002bc752d
   ffi (1.17.4-x86_64-linux-musl) sha256=3fdf9888483de005f8ef8d1cf2d3b20d86626af206cbf780f6a6a12439a9c49e
   json (2.21.2) sha256=1f1d3b7cf2b3ba1a69beca0bb6db13d5438b80bff3cd54cdaaa620b9b07c1c6a
-  kotoshu (1.0.9) sha256=2df354a3bf45c96a0e2c056cc2b344bcc09ba9bd1dcda03d3f25733dfca05644
-  kotoshu (1.0.9-aarch64-linux) sha256=92e792fab467b9ea2fb9916d64c044d0bff472eb15f543fec94c33eb11dc44b9
-  kotoshu (1.0.9-arm64-darwin) sha256=50a6622f784286fe50816175cd692349f1e0ce81be09f98eb9c9b95a40b96a60
-  kotoshu (1.0.9-x86_64-darwin) sha256=f2126c5334ce3b4cd90dc233a50bc394ff159412f61512b5c32b77659ace368c
-  kotoshu (1.0.9-x86_64-linux) sha256=e1a91c00443ea39f3525b1821a9e4d938e5bc1e2082d5c177c37cb794d0f0a84
-  kotoshu-server (1.2.0)
+  kotoshu (1.0.10) sha256=716ea4564d1b545a87d6ba9f4d8d3ac928c703981fbf7ee045b39b57f0852f6c
+  kotoshu (1.0.10-aarch64-linux) sha256=c6acf4250cff62ff64efab3dc841115b4a35414f591478a5ee942482355b74bc
+  kotoshu (1.0.10-arm64-darwin) sha256=678ad7f2b3a9d9e8c2d86dcb955fb9e313f0a98a7e1a6b4e31b4b61adad5bca1
+  kotoshu (1.0.10-x86_64-linux) sha256=81fb29840b6aca005a1a50330485f123c6c9c0f77f0ac9a6c2f8443377bb6c88
+  kotoshu-server (1.2.1)
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   leptris (1.9.458.0-aarch64-linux) sha256=120e9c20be12c46f6f94df7677db08b727419bfd56a0bc0982e134f99251d91e
   leptris (1.9.458.0-aarch64-linux-musl) sha256=1d47701c6d3436ad7276d1338fea564ba9f48c5bd3d2b0e9007257e84300dd15
@@ -255,9 +248,9 @@ CHECKSUMS
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
   liquid (5.14.0) sha256=e1020c2b2ee58c7a4d3bfdc7a331537bd27a783353748bff0bf27c6ac0c17065
   logger (1.7.0) sha256=196edec7cc44b66cfb40f9755ce11b392f21f7967696af15d274dde7edff0203
-  lutaml-model (0.8.197) sha256=f29896ecce511ce19db472f099d71d93cc89e6540d25307033936c15e6d3b1e6
+  lutaml-model (0.8.198) sha256=46f79c406aed656f61397b07d284151b736ec8380f771ff23a2339a3f3559187
   memo_wise (1.13.0) sha256=30220c38c4cef410849bc73553c58664dc2c91c6379e4a1df22aea02358b716b
-  moxml (0.6.32) sha256=90b189dd9f6d3f3f83cdb6c251639dca8e158fc8a007b11b2c1b369800cc4544
+  moxml (0.6.33) sha256=f27bf011e03003b8c6fce08f2befac64c5d35c96dd1fbba9e86ce2c45f268801
   mustermann (3.1.1) sha256=4c6170c7234d5499c345562ba7c7dfe73e1754286dcc1abb053064d66a127198
   nio4r (2.7.5) sha256=6c90168e48fb5f8e768419c93abb94ba2b892a1d0602cb06eef16d8b7df1dca1
   ostruct (0.6.3) sha256=95a2ed4a4bd1d190784e666b47b2d3f078e4a9efda2fccf18f84ddc6538ed912
@@ -301,14 +294,14 @@ CHECKSUMS
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
   unicode-name (1.15.1) sha256=b8f2e3ca14bc24799f84a4f74d43a3612d02a051700d88bc6ca8e3bd53cda3f6
   unicode-types (1.12.0) sha256=7e26a4352cecc2a50325a3793df834b732581ca9f25c5e29f46f3378934363f6
-  yeptris (0.6.101.0-aarch64-linux) sha256=5efd30f300542c519db46560ae5c76222915a82991c3ddc77651a6c107b72226
-  yeptris (0.6.101.0-aarch64-linux-musl) sha256=6953a2fd2690da23e3c4e4cfd2d0671838678c4ea2b7172e713e59e0cdae68a7
-  yeptris (0.6.101.0-arm-linux-eabihf) sha256=e744599160a8176b63fa13706bfff8504bfcab740fbf3e05596d7a20e7845a6a
-  yeptris (0.6.101.0-arm-linux-musleabihf) sha256=92df228ee7601ce086229a557a80a011220e026cf5bd2b4c7016261be2da8857
-  yeptris (0.6.101.0-arm64-darwin) sha256=2c5c5e9c0dc768726ae59db159cb69dcb32a6d7c44665cc141431466a7a762cc
-  yeptris (0.6.101.0-x86_64-darwin) sha256=0c764e3976169d801ece0ff3f324e4dce5933f456cc9048cfb3fd8c8a53f894c
-  yeptris (0.6.101.0-x86_64-linux) sha256=52f2cc16c69a172c12063b5ec1ee7b0c058dc15caa367f0590d0094dff9b6c23
-  yeptris (0.6.101.0-x86_64-linux-musl) sha256=5d972637dd9a6fc0475e051f6614ba823497c9a77361a283e35938a23832d3d4
+  yeptris (0.6.104.0-aarch64-linux) sha256=0970c13b8f2b325a75fd870aa03e1a7f2f8cc5a41f55be084338e9babe40f94d
+  yeptris (0.6.104.0-aarch64-linux-musl) sha256=757acd7796c2396f2ca2083e5d077b8fdd913738f195023fbe7124e0b4cc096c
+  yeptris (0.6.104.0-arm-linux-eabihf) sha256=05c74a85aaa88d06bf85dd44e94e0ab75d39c9552d6c3ab1e43657d2354ae70e
+  yeptris (0.6.104.0-arm-linux-musleabihf) sha256=bd0f639a492feeaaa897d3002abd2f3bcde7103c4a2e4fab255257347f4a2a3d
+  yeptris (0.6.104.0-arm64-darwin) sha256=7d6e6a8c8a7799a0637d38b085b1c06a8e3cc80563eaab828e9f54b1c0bbf0e9
+  yeptris (0.6.104.0-x86_64-darwin) sha256=710839613e8c3775105db3350333b2f0849d67e2d05a8a2975223da18cc8f130
+  yeptris (0.6.104.0-x86_64-linux) sha256=a8ba2227d32a3e4a152f080d0b14e927b5cb9224036b6cfc0c9b21c8326ccd6a
+  yeptris (0.6.104.0-x86_64-linux-musl) sha256=67f32e58cfb0d5958b307b89854e4eedd6bcaa41d1f96321f8e2d5a7e2aedc29
 
 BUNDLED WITH
   4.0.16
