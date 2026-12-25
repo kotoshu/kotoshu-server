@@ -83,8 +83,15 @@ jobs:
           git config user.email "297581192+kotoshu-ci@users.noreply.github.com"
           # Rewrite lib/kotoshu/server/version.rb in place.
           sed -i -E "s/VERSION = ['\"][0-9.]+['\"]/VERSION = \"${NEXT}\"/" lib/kotoshu/server/version.rb lib/kotoshu/server/version.rb
+          # The tracked Gemfile.lock names the path gem version in its PATH
+          # section and CHECKSUMS; a next_version: skip run on the release
+          # branch installs in frozen mode against the bumped gemspec and
+          # fails with "The gemspecs for path gems changed" while the lock
+          # still names the previous version (kotoshu-lsp run 51811304915).
+          # Refresh it in the bump commit.
+          bundle lock --local
           git checkout -b "$BRANCH"
-          git add lib/kotoshu/server/version.rb
+          git add lib/kotoshu/server/version.rb Gemfile.lock
           git commit -m "chore: bump VERSION to ${NEXT} for release"
           git push "https://x-access-token:${CI_TOKEN}@github.com/kotoshu/kotoshu-server" "$BRANCH"
           git tag "v${NEXT}"
