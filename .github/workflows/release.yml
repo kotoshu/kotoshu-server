@@ -89,7 +89,11 @@ jobs:
           # fails with "The gemspecs for path gems changed" while the lock
           # still names the previous version (kotoshu-lsp run 51811304915).
           # Refresh it in the bump commit.
-          bundle lock --local
+          # Not --local: that resolves only against the runner's installed
+          # platform gems and drops the generic ruby fallback variants
+          # (ffi, kotoshu, leptris, lutaml) that a Ruby 4.1 frozen install
+          # resolves to, failing the release branch Ruby 4.1 leg (1.2.3).
+          bundle lock
           git checkout -b "$BRANCH"
           git add lib/kotoshu/server/version.rb Gemfile.lock
           git commit -m "chore: bump VERSION to ${NEXT} for release"
