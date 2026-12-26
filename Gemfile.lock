@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    kotoshu-server (1.2.2)
+    kotoshu-server (1.2.3)
       kotoshu (~> 1.0)
       logger (~> 1.0)
       puma (~> 6.4)
@@ -378,7 +378,7 @@ CHECKSUMS
   kotoshu (1.0.17-x86_64-darwin) sha256=a59d2448541f69400fb3bb1dd921868e6eb1ca1252747058835f2795c2bcb626
   kotoshu (1.0.17-x86_64-linux) sha256=ac15dc241a841d05a851fce3ac7d2bf483505b010947ef2d348adaf712e95794
   kotoshu (1.0.17-x86_64-linux-musl) sha256=e9b06811b9fc7484d42b5f120ef406a3391214d090a95b6b0a9f33222db3680a
-  kotoshu-server (1.2.2)
+  kotoshu-server (1.2.3)
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   leptris (1.10.15.0) sha256=9f93b0f9c21859b1fe78c00c861208c97a4165139bc06922f8d16e5f470e7f50
   leptris (1.10.15.0-aarch64-linux-gnu) sha256=d5495e613684d815b51a9b25a7373202fea3e7149103085ba7962a1a56913f77
