@@ -1,0 +1,7 @@
+# kotoshu-server Italian fixture dictionary: enough for the pre-warm
+# specs to find a cached `it` spelling resource (they never check text).
+4
+ciao
+mondo
+scuola
+test

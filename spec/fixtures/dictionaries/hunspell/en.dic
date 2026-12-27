@@ -1,0 +1,10 @@
+# kotoshu-server fixture dictionary. Every word listed here is
+# correct; the server specs misspell them (helo, wrold) and expect
+# the misspellings to be flagged.
+6
+hello
+world
+test
+spell
+checker
+language
