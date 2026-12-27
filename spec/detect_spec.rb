@@ -82,6 +82,10 @@ RSpec.describe "kotoshu-server language detection" do
 
   describe "lid-176 path on kotoshu >= 0.10.0", if: LID_SUPPORTED do
     it "detects languages beyond the 7 heuristic ones" do
+      # The suite never downloads (issue #38): the lid-176 leg runs only
+      # against an already-cached model; otherwise the lazy setup would
+      # fetch it on this request.
+      skip "lid-176 model not cached" unless Kotoshu.setup_lid?
       res, body = post_json("/v1/detect", { text: "Γεια σου κόσμε" })
       expect(res.status).to eq(200)
       expect(body["engine"]).to eq(served_engine)

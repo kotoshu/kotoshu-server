@@ -117,6 +117,9 @@ RSpec.describe "kotoshu-server semantic models" do
     end
 
     it "sets up spelling + model for the listed languages" do
+      # The suite never downloads (issue #38): the model leg runs only
+      # against an already-cached English model.
+      skip "no English model cached" unless Kotoshu.setup?(:en, :model)
       with_env("KOTOSHU_SERVER_MODEL_LANGS" => "en") do
         Kotoshu::Server::App.prewarm!(%w[en])
       end
@@ -159,7 +162,8 @@ RSpec.describe "kotoshu-server semantic models" do
   describe "POST /v1/check model flag", if: SUPPORTED do
     before(:all) do
       skip "onnxruntime not loaded" unless Kotoshu::Models::OnnxModel::ONNX_LOADED
-      Kotoshu.setup(:en, want: %i[spelling model]) unless Kotoshu.setup?(:en, :model)
+      # The suite never downloads (issue #38): the model path runs only
+      # against an already-cached English model, never through setup.
       skip "no English model cached" unless Kotoshu.setup?(:en, :model)
       Kotoshu.reset_spellchecker
     end
