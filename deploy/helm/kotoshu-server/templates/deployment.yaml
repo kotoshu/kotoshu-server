@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kotoshu-server.fullname" . }}
+  labels:
+    {{- include "kotoshu-server.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "kotoshu-server.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      labels:
+        {{- include "kotoshu-server.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "kotoshu-server.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: kotoshu-server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          ports:
+            - name: http
+              containerPort: 9292
+              protocol: TCP
+          env:
+            - name: KOTOSHU_SERVER_PORT
+              value: "9292"
+            {{- if .Values.languages }}
+            - name: KOTOSHU_SERVER_LANGUAGES
+              value: {{ .Values.languages | quote }}
+            {{- end }}
+            {{- if .Values.modelLangs }}
+            - name: KOTOSHU_SERVER_MODEL_LANGS
+              value: {{ .Values.modelLangs | quote }}
+            {{- end }}
+            {{- if .Values.modelTier }}
+            - name: KOTOSHU_SERVER_MODEL_TIER
+              value: {{ .Values.modelTier | quote }}
+            {{- end }}
+            {{- if .Values.grammarLangs }}
+            - name: KOTOSHU_SERVER_GRAMMAR_LANGS
+              value: {{ .Values.grammarLangs | quote }}
+            {{- end }}
+            - name: KOTOSHU_SERVER_LAZY
+              value: {{ .Values.lazy | ternary "1" "0" | quote }}
+            {{- if .Values.defaultLang }}
+            - name: KOTOSHU_SERVER_DEFAULT_LANG
+              value: {{ .Values.defaultLang | quote }}
+            {{- end }}
+            {{- if .Values.logLevel }}
+            - name: KOTOSHU_SERVER_LOG_LEVEL
+              value: {{ .Values.logLevel | quote }}
+            {{- end }}
+            - name: KOTOSHU_OFFLINE
+              value: {{ .Values.offline | ternary "1" "0" | quote }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          livenessProbe:
+            {{- toYaml .Values.livenessProbe | nindent 12 }}
+          readinessProbe:
+            {{- toYaml .Values.readinessProbe | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if .Values.persistence.enabled }}
+          volumeMounts:
+            - name: cache
+              mountPath: /root/.cache/kotoshu
+          {{- end }}
+      {{- if .Values.persistence.enabled }}
+      volumes:
+        - name: cache
+          persistentVolumeClaim:
+            claimName: {{ include "kotoshu-server.fullname" . }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

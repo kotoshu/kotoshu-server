@@ -1,0 +1,15 @@
+kotoshu-server is running at http://{{ include "kotoshu-server.fullname" . }}.{{ .Release.Namespace }}.svc:{{ .Values.service.port }}/
+
+Check it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "kotoshu-server.fullname" . }} {{ .Values.service.port }}:{{ .Values.service.port }}
+  curl http://127.0.0.1:{{ .Values.service.port }}/v1/health
+
+Check a sentence:
+  curl -X POST http://127.0.0.1:{{ .Values.service.port }}/v1/check \
+    -H 'Content-Type: application/json' \
+    -d '{"text":"helo wrold","language":"en"}'
+
+{{- if not .Values.persistence.enabled }}
+The cache is an emptyDir: dictionaries (and grammar models) are downloaded at
+boot and lost on restart. Set persistence.enabled=true in an air-gapped cluster.
+{{- end }}

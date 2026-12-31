@@ -214,6 +214,25 @@ docker run --rm -p 9292:9292 \
 
 Healthcheck probes `/v1/health` every 30s.
 
+### Kubernetes (Helm) and air-gapped installs
+
+A Helm chart lives in [`deploy/helm/kotoshu-server`](deploy/helm/kotoshu-server/README.md):
+Deployment, Service, HTTP probes on `/v1/health`, and an optional cache PVC.
+For a network-isolated cluster build the image with the dictionaries and,
+optionally, the neural grammar models baked into the cache, then load the
+tarball (`image.pullPolicy=Never`):
+
+```bash
+docker build \
+  --build-arg KOTOSHU_PREWARM_LANGS="en de" \
+  --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
+  -t kotoshu-server:1.2.3 .
+```
+
+`KOTOSHU_PREWARM_GRAMMAR_LANGS` is optional (0.2–0.85 GB per model). The
+image default `KOTOSHU_OFFLINE=1` already refuses downloads at request time;
+the build-time pre-warm is the only network access.
+
 ## Configuration
 
 | Env var | Default | Purpose |
