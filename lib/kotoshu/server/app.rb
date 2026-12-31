@@ -50,6 +50,56 @@ module Kotoshu
         ENV.fetch("KOTOSHU_SERVER_MODEL_LANGS", "").split
       end
 
+      # Languages whose neural grammar model pre-warms at boot, from
+      # KOTOSHU_SERVER_GRAMMAR_LANGS (space separated, e.g. "en de").
+      # Empty when unset — boot-time opt-in only.
+      #
+      # @return [Array<String>] Language codes with a grammar model
+      def self.grammar_languages
+        ENV.fetch("KOTOSHU_SERVER_GRAMMAR_LANGS", "").split
+      end
+
+      # Whether the installed kotoshu gem carries the neural grammar
+      # correction surface (Kotoshu.grammar_correct).
+      #
+      # @return [Boolean]
+      def self.neural_grammar_supported?
+        Kotoshu.respond_to?(:grammar_correct)
+      end
+
+      # Whether a neural grammar model is present in the gem cache for
+      # a language (cache-only lookup; false on gems without the neural
+      # grammar surface).
+      #
+      # @param language [String] Language code
+      # @return [Boolean]
+      def self.grammar_model_available?(language)
+        return false unless neural_grammar_supported?
+
+        dir = Kotoshu::Grammar::Corrector.default_model_dir(language)
+        File.file?(File.join(dir, "gec-tagger.int8.onnx")) &&
+          File.file?(File.join(dir, "labels.json"))
+      rescue StandardError
+        false
+      end
+
+      # Validate the neural grammar environment before anything is set
+      # up: KOTOSHU_SERVER_GRAMMAR_LANGS needs a kotoshu gem carrying
+      # Kotoshu.grammar_correct. A no-op when the var is unset.
+      #
+      # @raise [ModelConfigError] on an unsatisfiable configuration
+      # @return [void]
+      def self.validate_grammar_config!
+        return if grammar_languages.empty?
+
+        return if neural_grammar_supported?
+
+        raise ModelConfigError,
+              "KOTOSHU_SERVER_GRAMMAR_LANGS requires a kotoshu gem with " \
+              "Kotoshu.grammar_correct (installed: #{Kotoshu::VERSION}). " \
+              "Unset KOTOSHU_SERVER_GRAMMAR_LANGS or upgrade the kotoshu gem."
+      end
+
       # Model tier used for setup and resolution, from
       # KOTOSHU_SERVER_MODEL_TIER. Defaults to "fluency", the
       # ecosystem default (owner decision 2026-09-04).
@@ -124,8 +174,9 @@ module Kotoshu
       def self.prewarm!(languages)
         logger = Logger.new($stderr)
         model_langs = model_languages
+        grammar_langs = grammar_languages
         tier = model_tier
-        (languages | model_langs).each do |lang|
+        (languages | model_langs | grammar_langs).each do |lang|
           with_model = model_langs.include?(lang)
           logger.info("pre-warming #{lang}#{with_model ? " (spelling + model, #{tier} tier)" : ""}")
           begin
@@ -137,6 +188,15 @@ module Kotoshu
             logger.info("pre-warm #{lang} complete")
           rescue StandardError => e
             logger.warn("pre-warm #{lang} failed: #{e.message}")
+          end
+          next unless grammar_langs.include?(lang)
+
+          begin
+            logger.info("pre-warming grammar model #{lang}")
+            Kotoshu::Grammar::ModelStore.fetch(lang)
+            logger.info("grammar model #{lang} ready")
+          rescue StandardError => e
+            logger.warn("grammar model pre-warm #{lang} failed: #{e.message}")
           end
         end
       end
@@ -153,6 +213,7 @@ module Kotoshu
       # @return [Thread] the detached pre-warm thread
       def self.prewarm_async!(languages)
         validate_model_config! # fail fast, on the caller's thread
+        validate_grammar_config!
         Thread.new do
           Thread.current.name = "kotoshu-server-prewarm"
           prewarm!(languages)
@@ -333,6 +394,35 @@ module Kotoshu
           if body["grammar"] && Kotoshu.respond_to?(:grammar_check)
             Kotoshu.grammar_check(text, language: language)
           end
+        # Neural grammar correction (issue #499): on by default when a
+        # grammar model is present for the language, or explicitly
+        # requested with "grammar_model": true. The model is read from
+        # the gem cache (KOTOSHU_SERVER_GRAMMAR_LANGS pre-warms it).
+        want_neural = if body.key?("grammar_model")
+                        truthy?(body["grammar_model"])
+                      else
+                        self.class.grammar_model_available?(language)
+                      end
+        grammar_result = nil
+        if want_neural
+          if !self.class.neural_grammar_supported?
+            halt 422, { "Content-Type" => "application/json" },
+                 {
+                   error: "resource_not_setup",
+                   message: "neural grammar correction is not available in this kotoshu gem",
+                   hint: "upgrade the kotoshu gem to a release with Kotoshu.grammar_correct"
+                 }.to_json
+          end
+          unless self.class.grammar_model_available?(language)
+            halt 422, { "Content-Type" => "application/json" },
+                 {
+                   error: "resource_not_setup",
+                   message: "no grammar model set up for language '#{language}'",
+                   hint: "list it in KOTOSHU_SERVER_GRAMMAR_LANGS and restart"
+                 }.to_json
+          end
+          grammar_result = Kotoshu.grammar_correct(text, language: language)
+        end
         result = with_resource(language, want: want) do |checker, bundle|
           if want_model && bundle.model.nil?
             # The gem resolves a nil model for languages that cannot
@@ -364,6 +454,21 @@ module Kotoshu
               "suggestions" => e[:suggestions]
             }
           end)
+        end
+        if grammar_result
+          payload = payload.merge(
+            "grammar_corrected" => grammar_result[:corrected],
+            "grammar_edits" => grammar_result[:edits].map do |e|
+              {
+                "start_offset" => e[:start_offset],
+                "end_offset" => e[:end_offset],
+                "before" => e[:before],
+                "after" => e[:after],
+                "label" => e[:label],
+                "confidence" => e[:confidence]
+              }
+            end
+          )
         end
         payload.to_json
       end

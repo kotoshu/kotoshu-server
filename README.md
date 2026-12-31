@@ -93,6 +93,30 @@ curl -X POST http://127.0.0.1:9292/v1/check \
 Requires kotoshu >= 1.0.9 (the release that ships the rule tiers);
 on older gems the flag is ignored.
 
+## Neural grammar correction (models)
+
+`POST /v1/check` accepts `"grammar_model": true` to run the neural
+grammar model (the GECToR-style tagger) for the language; the
+response gains `grammar_corrected` (the corrected text) and
+`grammar_edits` (each with character `start_offset`/`end_offset`,
+`before`, `after`, `label` and `confidence`). The default is whether a
+grammar model is present server-side — list the language in
+`KOTOSHU_SERVER_GRAMMAR_LANGS` and the pre-warm thread downloads its
+model from `kotoshu/grammar-<lang>` into the gem cache
+(`<cache>/grammar/<lang>`). A `grammar_model: true` request without a
+model, or on a kotoshu gem without `Kotoshu.grammar_correct`, answers
+422 with a hint.
+
+```bash
+curl -X POST http://127.0.0.1:9292/v1/check \
+  -H "Content-Type: application/json" \
+  -d '{"text": "He go to school.", "language": "en", "grammar_model": true}'
+```
+
+The grammar models are research models (CC-BY-NC-SA-4.0) and roughly
+0.2–0.85 GB each; decode latency is 0.06–0.25 s/sentence at 4 rounds on
+x86-64 (see the grammar models page for the per-model measurements).
+
 ## Language detection
 
 `POST /v1/detect` reports which engine answered in the `engine`
@@ -119,7 +143,7 @@ the installed gem — the 0.1.1 behavior, byte for byte.
 | `GET` | `/v1/health` | — | `{ status, ready, timestamp }` |
 | `GET` | `/v1/version` | — | `{ server, kotoshu, ruby }` |
 | `GET` | `/v1/languages` | — | `{ cached, supported, model }` |
-| `POST` | `/v1/check` | `{ text, language?, format?, model?, grammar? }` | `{ file, word_count, errors: [...], grammar_errors: [...] }` |
+| `POST` | `/v1/check` | `{ text, language?, format?, model?, grammar?, grammar_model? }` | `{ file, word_count, errors: [...], grammar_errors: [...], grammar_corrected?, grammar_edits?: [...] }` |
 | `POST` | `/v1/suggest` | `{ word, language?, max? }` | `{ word, suggestions: [...] }` |
 | `POST` | `/v1/detect` | `{ text }` | `{ language, confidence, engine }` |
 | `GET` | `/v2/languages` | — | LanguageTool-language list shape `[{ name, code, longCode, isVariant }]` |
@@ -199,6 +223,7 @@ Healthcheck probes `/v1/health` every 30s.
 | `KOTOSHU_SERVER_LANGUAGES` | `en` | Languages to pre-warm on boot |
 | `KOTOSHU_SERVER_MODEL_LANGS` | unset | Languages to set up with a semantic model (requires kotoshu >= 0.7) |
 | `KOTOSHU_SERVER_MODEL_TIER` | `fluency` | Model tier for `KOTOSHU_SERVER_MODEL_LANGS` |
+| `KOTOSHU_SERVER_GRAMMAR_LANGS` | unset | Languages whose neural grammar model is downloaded at boot (requires a kotoshu gem with `Kotoshu.grammar_correct`) |
 | `KOTOSHU_SERVER_LAZY` | `0` | Skip pre-warm; load on first request |
 | `KOTOSHU_SERVER_DEFAULT_LANG` | `en` | When client omits `language` |
 | `KOTOSHU_SERVER_LOG_LEVEL` | `info` | `debug`/`info`/`warn`/`error` |

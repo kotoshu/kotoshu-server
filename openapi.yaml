@@ -60,6 +60,13 @@ paths:
         the semantic model set up server-side for the language
         (requires KOTOSHU_SERVER_MODEL_LANGS at boot, kotoshu >= 0.7).
         The default is whether a model is set up for the language.
+        Optional `"grammar": true` adds rule-based grammar findings
+        (`grammar_errors`). Optional `"grammar_model": true` runs the
+        neural grammar model present for the language (pre-warmed with
+        KOTOSHU_SERVER_GRAMMAR_LANGS) and adds `grammar_corrected` and
+        `grammar_edits`; the default is whether a grammar model is
+        present server-side. `grammar_model: true` without a model, or
+        on a kotoshu gem without `Kotoshu.grammar_correct`, returns 422.
       requestBody:
         required: true
         content:
@@ -230,6 +237,16 @@ components:
             Rerank suggestions with the language's semantic model.
             Default is whether a model is set up server-side. true on a
             language without a cached model returns 422.
+        grammar:
+          type: boolean
+          description: Add rule-based grammar findings (grammar_errors).
+        grammar_model:
+          type: boolean
+          description: |
+            Run the neural grammar model present for the language and add
+            grammar_corrected and grammar_edits. Default is whether a
+            grammar model is set up server-side (KOTOSHU_SERVER_GRAMMAR_LANGS).
+            true without a model returns 422.
     SuggestRequest:
       type: object
       required: [word]
@@ -250,6 +267,26 @@ components:
         errors:
           type: array
           items: { $ref: "#/components/schemas/WordError" }
+        grammar_errors:
+          type: array
+          description: 'Rule-based grammar findings (grammar: true).'
+          items: { type: object }
+        grammar_corrected:
+          type: string
+          description: 'Corrected text from the neural grammar model (grammar_model: true).'
+        grammar_edits:
+          type: array
+          description: 'Neural grammar edits with character offsets (grammar_model: true).'
+          items: { $ref: "#/components/schemas/GrammarEdit" }
+    GrammarEdit:
+      type: object
+      properties:
+        start_offset: { type: integer }
+        end_offset: { type: integer }
+        before: { type: string }
+        after: { type: string }
+        label: { type: string, nullable: true }
+        confidence: { type: number, nullable: true }
     WordError:
       type: object
       properties:
