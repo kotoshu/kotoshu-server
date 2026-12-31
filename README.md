@@ -122,9 +122,42 @@ the installed gem — the 0.1.1 behavior, byte for byte.
 | `POST` | `/v1/check` | `{ text, language?, format?, model?, grammar? }` | `{ file, word_count, errors: [...], grammar_errors: [...] }` |
 | `POST` | `/v1/suggest` | `{ word, language?, max? }` | `{ word, suggestions: [...] }` |
 | `POST` | `/v1/detect` | `{ text }` | `{ language, confidence, engine }` |
+| `GET` | `/v2/languages` | — | LanguageTool-language list shape `[{ name, code, longCode, isVariant }]` |
+| `POST` | `/v2/check` | form-encoded `text=…&language=en-US` or JSON `{ text, language, kotoshuGrammar? }` | `{ software, language, matches: [...], warnings: [] }` |
 
 Each `error` and `suggestion` mirrors the lutaml-model serialization
 (`word`, `distance`, `confidence`, `source`).
+
+## LanguageTool-compatible API
+
+Editor plugins built for LanguageTool — the VS Code LanguageTool
+extension, LTeX and other clients — speak the LanguageTool JSON API.
+`kotoshu-server` implements the subset they need over the same engine as
+the `/v1` routes:
+
+- `POST /v2/check` takes the LanguageTool form encoding
+  (`text=…&language=en-US`) or JSON, and returns `{ software, language,
+  matches, warnings }`. Each match carries `message`, `shortMessage`,
+  `replacements[]` (`{ value }`), `offset`, `length`, `context`,
+  `sentence`, `type` and `rule` (id `KOTOSHU_SPELLING`, `issueType`
+  `misspelling`, category `TYPO`).
+- `POST /v2/check` accepts `language=en-US` or `language=auto` (detected
+  with `Kotoshu.detect_language`).
+- Grammar findings from the rule-based `Kotoshu.grammar_check` are added
+  when the request sets `kotoshuGrammar=true`; they carry `issueType`
+  `grammar` and the grammar rule id.
+- `GET /v2/languages` returns `Kotoshu.supported_languages` in the
+  LanguageTool list shape (`name`, `code`, `longCode`, `isVariant`).
+
+Not implemented: the LanguageTool rule/category filters (`enabledRules`,
+`disabledRules`, `enabledCategories`, `disabledCategories`), the
+`/v2/words` personal-dictionary endpoints, and the `premiumHint` /
+`buildDate` fields. Those request fields are accepted and ignored.
+
+```bash
+curl -X POST http://localhost:9292/v2/check \
+  -d 'text=helo wrold&language=en-US'
+```
 
 ## curl examples
 

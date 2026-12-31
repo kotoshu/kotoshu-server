@@ -3,6 +3,7 @@
 require "json"
 require "logger"
 require "sinatra/base"
+require "uri"
 require "kotoshu"
 
 module Kotoshu
@@ -293,7 +294,7 @@ module Kotoshu
           name: "kotoshu-server",
           version: VERSION,
           kotoshu_version: Kotoshu::VERSION,
-          docs: "/v1/health, /v1/version, /v1/languages, /v1/check, /v1/suggest, /v1/detect"
+          docs: "/v1/health, /v1/version, /v1/languages, /v1/check, /v1/suggest, /v1/detect, /v2/check, /v2/languages"
         }.to_json
       end
 
@@ -391,6 +392,47 @@ module Kotoshu
         language, confidence, engine = self.class.detect_language_with_engine(text)
         content_type :json
         { language: language, confidence: confidence, engine: engine }.to_json
+      end
+
+      # ---- LanguageTool-compatible surface (issue #496) ----
+      #
+      # POST /v2/check and GET /v2/languages implement the subset of the
+      # LanguageTool JSON API that editor plugins (the VS Code
+      # LanguageTool extension, LTeX and other clients) speak, over the
+      # same engine the /v1 routes use. Spelling findings map to matches
+      # with replacements; grammar matches (rule-based) are included when
+      # the request sets kotoshuGrammar=true. LanguageTool rule/category
+      # filters and the personal dictionary endpoints are not implemented.
+      get "/v2/languages" do
+        content_type :json
+        Kotoshu.supported_languages.map { |c| lt_language_entry(c) }.to_json
+      end
+
+      post "/v2/check" do
+        params = parse_lt_params(request)
+        text = params["text"]
+        halt_with_error(400, "missing 'text'") unless text.is_a?(String)
+
+        code, detected = resolve_lt_language(params["language"], text)
+        language = code.split(/[-_]/).first
+
+        result = with_resource(language) { |checker| checker.check(text) }
+        matches = lt_spelling_matches(text, result.errors || [])
+
+        if truthy?(params["kotoshuGrammar"]) && Kotoshu.respond_to?(:grammar_check)
+          matches.concat(lt_grammar_matches(text, language))
+        end
+        matches.sort_by! { |m| [m["offset"].to_i, m["length"].to_i] }
+
+        content_type :json
+        lang = { name: lt_language_name(code), code: code }
+        lang[:detectedLanguage] = { name: lt_language_name(code), code: code } if detected
+        {
+          software: lt_software,
+          language: lang,
+          matches: matches,
+          warnings: { "incompleteResults" => false }
+        }.to_json
       end
 
       # ---- Error handling ----
@@ -624,6 +666,159 @@ module Kotoshu
             confidence: s.confidence,
             source: s.source
           }
+        end
+
+        # ---- LanguageTool-compatible helpers (issue #496) ----
+
+        # Read a /v2 request body: form-encoded (the LanguageTool
+        # clients' encoding) or JSON.
+        def parse_lt_params(request)
+          body = request.body.read
+          return {} if body.nil? || body.empty?
+          if request.media_type.to_s.include?("json")
+            JSON.parse(body)
+          else
+            URI.decode_www_form(body).to_h
+          end
+        end
+
+        def truthy?(value)
+          %w[1 true yes on].include?(value.to_s.strip.downcase)
+        end
+
+        # Resolve the requested LanguageTool language code ("en-US",
+        # "en", "auto") to [code, detected]. Unknown codes pass through
+        # so the resource layer raises its normal 422.
+        def resolve_lt_language(requested, text)
+          req = requested.to_s.strip
+          if req.empty? || req.casecmp("auto").zero?
+            detected = begin
+              Kotoshu.detect_language(text)
+            rescue StandardError
+              nil
+            end
+            code = detected.respond_to?(:code) ? detected.code.to_s : ENV.fetch("KOTOSHU_SERVER_DEFAULT_LANG", "en")
+            return [code, true]
+          end
+          return [req, false] if Kotoshu.language_registered?(req)
+          base = req.split(/[-_]/).first
+          return [base, false] if base && Kotoshu.language_registered?(base)
+          [req, false]
+        end
+
+        def lt_language_entry(code)
+          { name: lt_language_name(code), code: code, longCode: code,
+            isVariant: code.include?("-") || code.include?("_") }
+        end
+
+        def lt_language_name(code)
+          klass = Kotoshu.get_language(code) || Kotoshu.get_language(code.to_s.split(/[-_]/).first)
+          name = klass&.new&.description.to_s
+          name.empty? ? code.to_s : name
+        rescue StandardError
+          code.to_s
+        end
+
+        def lt_software
+          { name: "Kotoshu", version: VERSION, apiVersion: 1, premium: false }
+        end
+
+        # The sentence span around offset: from the last .!? or newline
+        # before it (leading whitespace skipped) to the next .!? or
+        # newline (the period included).
+        def lt_sentence_bounds(text, offset)
+          start = offset
+          start -= 1 while start.positive? && !".!?\n".include?(text[start - 1])
+          fin = offset
+          fin += 1 while fin < text.length && !".!?\n".include?(text[fin])
+          fin += 1 if fin < text.length && text[fin] == "."
+          start += 1 while start < fin && start < offset && text[start] =~ /\s/
+          [start, fin]
+        end
+
+        def lt_sentence(text, offset)
+          s, e = lt_sentence_bounds(text, offset)
+          text[s...e].to_s.rstrip
+        end
+
+        # The LanguageTool offsets count UTF-16 code units (Java string
+        # semantics): convert a Ruby character offset on text.
+        def lt_utf16_len(str)
+          str.to_s.encode("UTF-16LE").bytesize / 2
+        end
+
+        def lt_utf16_offset(text, char_offset)
+          off = char_offset.to_i
+          off = 0 if off.negative?
+          off = text.length if off > text.length
+          lt_utf16_len(text[0, off].to_s)
+        end
+
+        # Context window = the sentence (leading whitespace skipped),
+        # with the character offset of the match inside the sentence.
+        def lt_context(text, offset)
+          s, e = lt_sentence_bounds(text, offset)
+          seg = text[s...e].to_s.rstrip
+          [seg, [offset - s, 0].max]
+        end
+
+        def lt_spelling_matches(text, errors)
+          errors.map do |err|
+            offset = err.position.to_i
+            word = err.word.to_s
+            len = lt_utf16_len(word)
+            ctx_text, ctx_rel = lt_context(text, offset)
+            ctx_offset = lt_utf16_offset(ctx_text, ctx_rel)
+            {
+              "message" => "Possible spelling mistake found.",
+              "shortMessage" => "Spelling",
+              "replacements" => err.suggestions.to_a.first(5).map { |s| { "value" => s.word.to_s } },
+              "offset" => lt_utf16_offset(text, offset),
+              "length" => len,
+              "context" => { "text" => ctx_text, "offset" => ctx_offset, "length" => len },
+              "sentence" => lt_sentence(text, offset),
+              "type" => { "typeName" => "Other" },
+              "rule" => {
+                "id" => "KOTOSHU_SPELLING",
+                "description" => "Possible spelling mistake",
+                "issueType" => "misspelling",
+                "category" => { "id" => "TYPOS", "name" => "Possible Typo" }
+              },
+              "ignoreForIncompleteSentence" => false
+            }
+          end
+        end
+
+        def lt_grammar_matches(text, language)
+          return [] unless Kotoshu.respond_to?(:grammar_check)
+          Kotoshu.grammar_check(text, language: language).map do |e|
+            start_ch = (e[:start_offset] || 0).to_i
+            end_ch = (e[:end_offset] || start_ch).to_i
+            end_ch = start_ch if end_ch < start_ch
+            len = lt_utf16_len(text[start_ch...end_ch].to_s)
+            ctx_text, ctx_rel = lt_context(text, start_ch)
+            ctx_offset = lt_utf16_offset(ctx_text, ctx_rel)
+            message = e[:message].to_s
+            {
+              "message" => message.empty? ? "Possible grammar mistake found." : message,
+              "shortMessage" => "Grammar",
+              "replacements" => Array(e[:suggestions]).map { |s| { "value" => s.to_s } },
+              "offset" => lt_utf16_offset(text, start_ch),
+              "length" => len,
+              "context" => { "text" => ctx_text, "offset" => ctx_offset, "length" => len },
+              "sentence" => lt_sentence(text, start_ch),
+              "type" => { "typeName" => "Other" },
+              "rule" => {
+                "id" => e[:rule_id].to_s,
+                "description" => message.empty? ? "Grammar rule" : message,
+                "issueType" => "grammar",
+                "category" => { "id" => "GRAMMAR", "name" => "Grammar" }
+              },
+              "ignoreForIncompleteSentence" => false
+            }
+          end
+        rescue StandardError
+          []
         end
       end
     end
