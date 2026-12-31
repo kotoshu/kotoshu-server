@@ -232,7 +232,9 @@ docker build \
 
 `KOTOSHU_PREWARM_GRAMMAR_LANGS` is optional (0.2–0.85 GB per model). The
 image default `KOTOSHU_OFFLINE=1` already refuses downloads at request time;
-the build-time pre-warm is the only network access.
+the build-time pre-warm is the only network access. The image also installs
+the `onnxruntime` gem (neural grammar and semantic models) and carries a
+CycloneDX 1.6 SBOM of its installed gem set at `/app/sbom.cdx.json`.
 
 ## Configuration
 
