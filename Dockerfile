@@ -29,6 +29,11 @@ RUN if [ -n "$KOTOSHU_SERVER_VERSION" ]; then \
 # platform gem stopped resolving (plan 133's docker gate).
 RUN ruby -e 'require "kotoshu"; abort "native engine missing - platform gem not resolved" unless Kotoshu::Native.available?'
 
+# onnxruntime runs the neural grammar and semantic models. It is an
+# optional dependency of the kotoshu gem, so the server image installs
+# it explicitly; the gem is precompiled for x86_64-linux.
+RUN gem install onnxruntime --no-document
+
 RUN mkdir -p /root/.cache/kotoshu \
     && for lang in $KOTOSHU_PREWARM_LANGS; do \
          ruby -e "require 'kotoshu'; Kotoshu.setup(:$lang)" || echo "pre-warm $lang failed"; \
