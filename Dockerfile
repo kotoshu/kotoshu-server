@@ -29,6 +29,15 @@ RUN if [ -n "$KOTOSHU_SERVER_VERSION" ]; then \
 # platform gem stopped resolving (plan 133's docker gate).
 RUN ruby -e 'require "kotoshu"; abort "native engine missing - platform gem not resolved" unless Kotoshu::Native.available?'
 
+# onnxruntime runs the neural grammar and semantic models. It is an
+# optional dependency of the kotoshu gem, so the server image installs
+# it explicitly; the gem is precompiled for x86_64-linux.
+RUN gem install onnxruntime --no-document
+
+# CycloneDX 1.6 SBOM of the installed gem set; the runtime image
+# carries it at /app/sbom.cdx.json.
+RUN ruby script/sbom.rb > /build/kotoshu-server.cdx.json
+
 RUN mkdir -p /root/.cache/kotoshu \
     && for lang in $KOTOSHU_PREWARM_LANGS; do \
          ruby -e "require 'kotoshu'; Kotoshu.setup(:$lang)" || echo "pre-warm $lang failed"; \
@@ -45,6 +54,7 @@ FROM ruby:${RUBY_VERSION}-slim AS runtime
 
 COPY --from=builder /usr/local/bundle /usr/local/bundle
 COPY --from=builder /root/.cache/kotoshu /root/.cache/kotoshu
+COPY --from=builder /build/kotoshu-server.cdx.json /app/sbom.cdx.json
 
 WORKDIR /app
 

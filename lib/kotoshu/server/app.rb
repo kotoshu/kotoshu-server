@@ -421,7 +421,18 @@ module Kotoshu
                    hint: "list it in KOTOSHU_SERVER_GRAMMAR_LANGS and restart"
                  }.to_json
           end
-          grammar_result = Kotoshu.grammar_correct(text, language: language)
+          grammar_result = begin
+            Kotoshu.grammar_correct(text, language: language)
+          rescue LoadError => e
+            # onnxruntime is an optional gem; the neural tagger raises
+            # LoadError from inside its constructor when it is absent.
+            halt 503, { "Content-Type" => "application/json" },
+                 {
+                   error: "onnx_unavailable",
+                   message: e.message,
+                   hint: "install the onnxruntime gem to run the neural grammar model"
+                 }.to_json
+          end
         end
         result = with_resource(language, want: want) do |checker, bundle|
           if want_model && bundle.model.nil?

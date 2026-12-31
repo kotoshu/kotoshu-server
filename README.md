@@ -105,7 +105,8 @@ grammar model is present server-side — list the language in
 model from `kotoshu/grammar-<lang>` into the gem cache
 (`<cache>/grammar/<lang>`). A `grammar_model: true` request without a
 model, or on a kotoshu gem without `Kotoshu.grammar_correct`, answers
-422 with a hint.
+422 with a hint; when the optional `onnxruntime` gem is not installed
+it answers 503. The Docker image installs `onnxruntime` explicitly.
 
 ```bash
 curl -X POST http://127.0.0.1:9292/v1/check \
@@ -231,7 +232,9 @@ docker build \
 
 `KOTOSHU_PREWARM_GRAMMAR_LANGS` is optional (0.2–0.85 GB per model). The
 image default `KOTOSHU_OFFLINE=1` already refuses downloads at request time;
-the build-time pre-warm is the only network access.
+the build-time pre-warm is the only network access. The image also installs
+the `onnxruntime` gem (neural grammar and semantic models) and carries a
+CycloneDX 1.6 SBOM of its installed gem set at `/app/sbom.cdx.json`.
 
 ## Configuration
 
