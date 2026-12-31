@@ -115,6 +115,47 @@ paths:
                 $ref: "#/components/schemas/Detection"
         "400":
           $ref: "#/components/responses/BadRequest"
+  /v2/languages:
+    get:
+      summary: LanguageTool-compatible language list
+      responses:
+        "200":
+          description: Language list (LanguageTool /v2/languages shape)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LanguageToolLanguage"
+  /v2/check:
+    post:
+      summary: LanguageTool-compatible check
+      description: |
+        Implements the subset of the LanguageTool /v2/check JSON API that
+        editor clients (the VS Code LanguageTool extension, LTeX) use.
+        Accepts the LanguageTool form encoding
+        (application/x-www-form-urlencoded) or JSON. `kotoshuGrammar=true`
+        adds the rule-based grammar findings.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/LanguageToolCheckRequest"
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LanguageToolCheckRequest"
+      responses:
+        "200":
+          description: LanguageTool-compatible result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LanguageToolCheckResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "422":
+          $ref: "#/components/responses/ResourceNotSetup"
 components:
   responses:
     BadRequest:
@@ -249,3 +290,81 @@ components:
         error: { type: string }
         message: { type: string }
         hint: { type: string }
+    LanguageToolLanguage:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+        longCode: { type: string }
+        isVariant: { type: boolean }
+    LanguageToolCheckRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        language: { type: string, description: "LanguageTool code (en-US, en) or auto" }
+        kotoshuGrammar: { type: string, description: "true adds the rule-based grammar matches" }
+    LanguageToolReplacement:
+      type: object
+      properties:
+        value: { type: string }
+    LanguageToolMatch:
+      type: object
+      properties:
+        message: { type: string }
+        shortMessage: { type: string }
+        replacements:
+          type: array
+          items:
+            $ref: "#/components/schemas/LanguageToolReplacement"
+        offset: { type: integer }
+        length: { type: integer }
+        context:
+          type: object
+          properties:
+            text: { type: string }
+            offset: { type: integer }
+            length: { type: integer }
+        sentence: { type: string }
+        type:
+          type: object
+          properties:
+            typeName: { type: string }
+        rule:
+          type: object
+          properties:
+            id: { type: string }
+            description: { type: string }
+            issueType: { type: string }
+            category:
+              type: object
+              properties:
+                id: { type: string }
+                name: { type: string }
+    LanguageToolCheckResult:
+      type: object
+      properties:
+        software:
+          type: object
+          properties:
+            name: { type: string }
+            version: { type: string }
+            apiVersion: { type: integer }
+            premium: { type: boolean }
+        language:
+          type: object
+          properties:
+            name: { type: string }
+            code: { type: string }
+            detectedLanguage:
+              type: object
+              properties:
+                name: { type: string }
+                code: { type: string }
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/LanguageToolMatch"
+        warnings:
+          type: array
+          items: { type: string }
