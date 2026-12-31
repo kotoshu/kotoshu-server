@@ -1,0 +1,77 @@
+# Default values for kotoshu-server.
+# The image is built from this repository (`docker build -t kotoshu-server .`)
+# or loaded from a saved tarball on an air-gapped host — there is no public
+# registry image. Set image.repository/tag to the loaded image.
+
+replicaCount: 1
+
+image:
+  repository: kotoshu-server
+  tag: latest
+  pullPolicy: IfNotPresent
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+# Server configuration (see the README env var table).
+# Empty string values are not set on the container.
+languages: "en"          # KOTOSHU_SERVER_LANGUAGES (space separated, pre-warmed at boot)
+modelLangs: ""           # KOTOSHU_SERVER_MODEL_LANGS (semantic models, kotoshu >= 0.7)
+modelTier: fluency       # KOTOSHU_SERVER_MODEL_TIER
+grammarLangs: ""         # KOTOSHU_SERVER_GRAMMAR_LANGS (neural grammar models)
+lazy: false              # KOTOSHU_SERVER_LAZY
+defaultLang: en          # KOTOSHU_SERVER_DEFAULT_LANG
+logLevel: info           # KOTOSHU_SERVER_LOG_LEVEL
+offline: true            # KOTOSHU_OFFLINE
+extraEnv: []
+
+service:
+  type: ClusterIP
+  port: 9292
+
+serviceAccount:
+  create: false
+  name: ""
+  annotations: {}
+
+# The cache holds the pre-warmed dictionaries and (when configured) the
+# neural grammar models. On a cold cache they are downloaded at boot, which
+# needs network access; enable persistence in air-gapped clusters and seed
+# the volume once, or bake the cache into the image (see the Dockerfile
+# build arguments).
+persistence:
+  enabled: false
+  size: 2Gi
+  storageClass: ""
+  accessModes:
+    - ReadWriteOnce
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    memory: 4Gi
+
+livenessProbe:
+  httpGet:
+    path: /v1/health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 30
+
+readinessProbe:
+  httpGet:
+    path: /v1/health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 15
+
+podAnnotations: {}
+podLabels: {}
+podSecurityContext: {}
+securityContext: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}

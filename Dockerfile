@@ -5,6 +5,10 @@ FROM ruby:${RUBY_VERSION}-slim AS builder
 
 ARG KOTOSHU_SERVER_VERSION=""
 ARG KOTOSHU_PREWARM_LANGS="en"
+# Optional neural grammar models (space separated, e.g. "en" or "de fr")
+# baked into the image cache for air-gapped deployments; each is
+# 0.2-0.85 GB. Leave empty for the default image.
+ARG KOTOSHU_PREWARM_GRAMMAR_LANGS=""
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends git ca-certificates \
@@ -29,6 +33,12 @@ RUN mkdir -p /root/.cache/kotoshu \
     && for lang in $KOTOSHU_PREWARM_LANGS; do \
          ruby -e "require 'kotoshu'; Kotoshu.setup(:$lang)" || echo "pre-warm $lang failed"; \
        done
+
+# Optional: bake the neural grammar models into the cache (air-gap builds).
+RUN for lang in $KOTOSHU_PREWARM_GRAMMAR_LANGS; do \
+      ruby -e "require 'kotoshu'; Kotoshu::Grammar::ModelStore.fetch('$lang')" \
+        || echo "grammar pre-warm $lang failed"; \
+    done
 
 
 FROM ruby:${RUBY_VERSION}-slim AS runtime

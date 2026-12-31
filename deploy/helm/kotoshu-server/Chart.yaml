@@ -1,0 +1,18 @@
+apiVersion: v2
+name: kotoshu-server
+description: Self-hosted, offline HTTP API for the Kotoshu spell checker (and the neural grammar models, when enabled)
+type: application
+version: 0.1.0
+appVersion: "1.2.3"
+home: https://github.com/kotoshu/kotoshu-server
+sources:
+  - https://github.com/kotoshu/kotoshu-server
+maintainers:
+  - name: Ribose Inc.
+    email: open.source@ribose.com
+keywords:
+  - spellcheck
+  - grammar
+  - self-hosted
+  - offline
+  - http-api
