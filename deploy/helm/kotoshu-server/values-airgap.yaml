@@ -1,0 +1,75 @@
+# Example values for an air-gapped kotoshu-server install.
+#
+# Build and load the image on a connected host first (see README), then:
+#
+#   kubectl create secret generic kotoshu-api-keys \
+#     --from-literal=api-keys="$(openssl rand -hex 24)"
+#   helm install kotoshu deploy/helm/kotoshu-server \
+#     -f deploy/helm/kotoshu-server/values-airgap.yaml
+#
+# The image bakes the dictionaries (and grammar models) listed in the
+# Dockerfile build arguments into /root/.cache/kotoshu, so the pod needs
+# no network: offline stays true and persistence stays disabled.
+
+image:
+  repository: kotoshu-server
+  tag: "1.2.4"
+  pullPolicy: Never
+
+# Languages baked into the image with KOTOSHU_PREWARM_LANGS and the
+# neural grammar models baked with KOTOSHU_PREWARM_GRAMMAR_LANGS.
+languages: "en de"
+grammarLangs: "en"
+offline: true
+
+# API-key auth, read from a Secret created with kubectl (never put keys in
+# a values file that is committed).
+auth:
+  enabled: true
+  existingSecret: kotoshu-api-keys
+  secretKey: api-keys
+
+# Prometheus scrapes /metrics on the service port. Keep requireAuth=false
+# if the scrape has no bearer token, or set true and configure the scrape
+# with the API key.
+metrics:
+  prometheusAnnotations: true
+  requireAuth: false
+
+# Per-client token bucket: 20 requests/second, bursts to 40. /, /v1/health,
+# /v1/version and /metrics are outside the limiter.
+rateLimit:
+  requestsPerSecond: 20
+  burst: 40
+
+limits:
+  maxBodyBytes: "1048576"
+  batchMaxItems: 100
+
+# A fresh PVC would hide the cache baked into the image.
+persistence:
+  enabled: false
+
+# The English large grammar model takes about 3.3 GB RSS when loaded
+# (other grammar models measure 0.86-1.25 GB); size the limit for the
+# models you bake in.
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    memory: 6Gi
+
+livenessProbe:
+  httpGet:
+    path: /v1/health
+    port: http
+  initialDelaySeconds: 10
+  periodSeconds: 30
+
+readinessProbe:
+  httpGet:
+    path: /v1/health
+    port: http
+  initialDelaySeconds: 5
+  periodSeconds: 15

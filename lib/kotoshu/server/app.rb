@@ -1,10 +1,15 @@
 # frozen_string_literal: true
 
+require "digest"
 require "json"
 require "logger"
 require "sinatra/base"
+require "time"
 require "uri"
 require "kotoshu"
+require_relative "metrics"
+require_relative "rate_limiter"
+require_relative "request_pipeline"
 
 module Kotoshu
   module Server
@@ -12,10 +17,63 @@ module Kotoshu
     # but cannot be honored (kotoshu gem too old, unknown tier).
     class ModelConfigError < StandardError; end
 
+    # Raised when a KOTOSHU_SERVER_* security or limit variable cannot
+    # be parsed (validated at boot; a malformed value fails startup).
+    class ConfigError < StandardError; end
+
+    # A request-level error serialized as JSON: HTTP status + payload
+    # hash. Raised from helpers so /v1/check renders it as a response
+    # and /v1/check/batch records it per item without failing the batch.
+    class ApiError < StandardError
+      attr_reader :status, :payload
+
+      def initialize(status, payload)
+        @status = status
+        @payload = payload
+        super(payload[:message] || payload["message"] || "request error")
+      end
+    end
+
     class App < Sinatra::Base
       # The release version, from lib/kotoshu/server/version.rb —
       # the only source of truth (the release workflow bumps it).
       VERSION = Kotoshu::Server::VERSION
+
+      # Route labels for the Prometheus endpoint label: exact routes only,
+      # so arbitrary request paths cannot explode label cardinality.
+      ENDPOINT_LABELS = {
+        ["GET", "/"] => "/",
+        ["GET", "/metrics"] => "/metrics",
+        ["GET", "/v1/health"] => "/v1/health",
+        ["GET", "/v1/version"] => "/v1/version",
+        ["GET", "/v1/languages"] => "/v1/languages",
+        ["POST", "/v1/check"] => "/v1/check",
+        ["POST", "/v1/check/batch"] => "/v1/check/batch",
+        ["POST", "/v1/suggest"] => "/v1/suggest",
+        ["POST", "/v1/detect"] => "/v1/detect",
+        ["GET", "/v2/languages"] => "/v2/languages",
+        ["POST", "/v2/check"] => "/v2/check"
+      }.freeze
+
+      # Paths reachable without an API key even when auth is enabled
+      # (Kubernetes probes and service metadata).
+      PUBLIC_PATHS = ["/", "/v1/health", "/v1/version"].freeze
+
+      # Operational paths outside the rate limiter.
+      RATE_LIMIT_EXEMPT_PATHS = ["/", "/v1/health", "/v1/version", "/metrics"].freeze
+
+      # Logger formatter: structured JSON messages written by
+      # RequestPipeline pass through as-is (one JSON object per line);
+      # plain messages keep a readable prefix.
+      LOG_FORMATTER = proc do |severity, datetime, progname, msg|
+        text = msg.to_s
+        if text.start_with?("{")
+          "#{text}\n"
+        else
+          prefix = [datetime.utc.iso8601(3), severity, progname].compact.join(" ")
+          "#{prefix}: #{text}\n"
+        end
+      end
 
       # Semantic models (tiers, registry, confidence cascade) ship in
       # kotoshu 0.7.0. The gemspec keeps its `kotoshu ~> 0.6`
@@ -57,6 +115,215 @@ module Kotoshu
       # @return [Array<String>] Language codes with a grammar model
       def self.grammar_languages
         ENV.fetch("KOTOSHU_SERVER_GRAMMAR_LANGS", "").split
+      end
+
+      # ---- Security and request-limit configuration ----
+
+      # Prometheus metrics registry for the process.
+      #
+      # @return [Kotoshu::Server::Metrics]
+      def self.metrics
+        @metrics ||= Metrics.new
+      end
+
+      # Metric route label for a request.
+      #
+      # @param method [String] HTTP method
+      # @param path [String] request path
+      # @return [String] a known route label, or "unmatched"
+      def self.endpoint_label(method, path)
+        verb = method.to_s.upcase
+        verb = "GET" if verb == "HEAD"
+        ENDPOINT_LABELS.fetch([verb, path.to_s], "unmatched")
+      end
+
+      # Accepted API keys from KOTOSHU_SERVER_API_KEYS (comma or space
+      # separated). Empty means authentication is disabled.
+      #
+      # @return [Array<String>]
+      def self.api_keys
+        ENV.fetch("KOTOSHU_SERVER_API_KEYS", "").split(/[\s,]+/).reject(&:empty?)
+      end
+
+      # @return [Boolean] whether API-key authentication is enabled
+      def self.auth_enabled?
+        !api_keys.empty?
+      end
+
+      # Whether GET /metrics requires an API key when auth is enabled,
+      # from KOTOSHU_SERVER_METRICS_REQUIRE_AUTH (default off, so a
+      # Prometheus scrape works from the pod network).
+      #
+      # @return [Boolean]
+      def self.metrics_require_auth?
+        truthy_env?("KOTOSHU_SERVER_METRICS_REQUIRE_AUTH")
+      end
+
+      # Whether +path+ may be requested without an API key.
+      #
+      # @param path [String]
+      # @return [Boolean]
+      def self.auth_exempt?(path)
+        return true if PUBLIC_PATHS.include?(path)
+        return !metrics_require_auth? if path == "/metrics"
+
+        false
+      end
+
+      # Constant-time check of a presented key against the configured
+      # keys (compared as SHA-256 digests so lengths do not leak).
+      #
+      # @param presented [String, nil]
+      # @return [Boolean]
+      def self.valid_api_key?(presented)
+        return false if presented.nil? || presented.empty?
+
+        candidate = Digest::SHA256.digest(presented)
+        api_keys.any? { |key| Rack::Utils.secure_compare(Digest::SHA256.digest(key), candidate) }
+      end
+
+      # Token-bucket refill rate in requests per second, from
+      # KOTOSHU_SERVER_RATE_LIMIT. 0 (the default) disables limiting.
+      #
+      # @return [Float]
+      def self.rate_limit_per_second
+        parse_float_env("KOTOSHU_SERVER_RATE_LIMIT", 0.0)
+      end
+
+      # Token-bucket capacity, from KOTOSHU_SERVER_RATE_BURST. Defaults
+      # to the ceiling of the rate.
+      #
+      # @return [Float]
+      def self.rate_limit_burst
+        value = parse_float_env("KOTOSHU_SERVER_RATE_BURST", 0.0)
+        value.positive? ? value : rate_limit_per_second.ceil
+      end
+
+      @rate_limiter_mutex = Mutex.new
+      @rate_limiter = nil
+      @rate_limiter_key = nil
+
+      # The process-wide rate limiter for the current environment
+      # configuration (rebuilt when the env values change).
+      #
+      # @return [Kotoshu::Server::RateLimiter]
+      def self.rate_limiter
+        rate = rate_limit_per_second
+        burst = rate_limit_burst
+        @rate_limiter_mutex.synchronize do
+          key = [rate, burst]
+          unless @rate_limiter_key == key
+            @rate_limiter_key = key
+            @rate_limiter = RateLimiter.new(rate: rate, burst: burst)
+          end
+          @rate_limiter
+        end
+      end
+
+      # Drop the current rate limiter (the next request rebuilds it from
+      # the environment). Used by the specs.
+      #
+      # @return [void]
+      def self.reset_rate_limiter!
+        @rate_limiter_mutex.synchronize do
+          @rate_limiter = nil
+          @rate_limiter_key = nil
+        end
+      end
+
+      # Maximum request body size in bytes, from
+      # KOTOSHU_SERVER_MAX_BODY_BYTES (default 1 MiB).
+      #
+      # @return [Integer]
+      def self.max_body_bytes
+        parse_integer_env("KOTOSHU_SERVER_MAX_BODY_BYTES", 1_048_576)
+      end
+
+      # Maximum number of items in POST /v1/check/batch, from
+      # KOTOSHU_SERVER_BATCH_MAX_ITEMS (default 100).
+      #
+      # @return [Integer]
+      def self.batch_max_items
+        parse_integer_env("KOTOSHU_SERVER_BATCH_MAX_ITEMS", 100)
+      end
+
+      # Validate the security and request-limit env vars before binding,
+      # so a malformed value fails startup with a clear message.
+      #
+      # @return [void]
+      def self.validate_security_config!
+        api_keys
+        metrics_require_auth?
+        rate_limit_per_second
+        rate_limit_burst
+        max_body_bytes
+        batch_max_items
+        nil
+      end
+
+      def self.parse_integer_env(name, default)
+        raw = ENV.fetch(name, nil)
+        return default if raw.nil? || raw.strip.empty?
+
+        value = Integer(raw.strip, 10)
+        raise ConfigError, "#{name} must be a positive integer (got #{raw.inspect})" unless value.positive?
+
+        value
+      rescue ArgumentError
+        raise ConfigError, "#{name} must be a positive integer (got #{raw.inspect})"
+      end
+
+      def self.parse_float_env(name, default)
+        raw = ENV.fetch(name, nil)
+        return default if raw.nil? || raw.strip.empty?
+
+        value = Float(raw.strip)
+        raise ConfigError, "#{name} must be a non-negative number (got #{raw.inspect})" if value.negative?
+
+        value
+      rescue ArgumentError
+        raise ConfigError, "#{name} must be a non-negative number (got #{raw.inspect})"
+      end
+
+      def self.truthy_env?(name)
+        %w[1 true yes on].include?(ENV.fetch(name, "0").to_s.strip.downcase)
+      end
+
+      # Record one request in Prometheus and write one structured JSON
+      # log line (ts, event, request_id, method, path, endpoint, status,
+      # duration_ms, client, auth, items). Called by RequestPipeline for
+      # every response, including 4xx answered by halt/raise.
+      #
+      # @param env [Hash] Rack env
+      # @param status [Integer] response status
+      # @param elapsed [Float] wall time in seconds
+      # @return [void]
+      def self.record_request(env, status, elapsed)
+        method = env["REQUEST_METHOD"].to_s.upcase
+        path = env["PATH_INFO"].to_s
+        endpoint = endpoint_label(method, path)
+        metrics.observe_request(method: method, endpoint: endpoint,
+                                status: status.to_i, duration: elapsed)
+        logger = settings.app_logger
+        return unless logger
+
+        entry = {
+          ts: Time.now.utc.iso8601(3),
+          event: "request",
+          request_id: env["kotoshu.request_id"],
+          method: method,
+          path: path[0, 256],
+          endpoint: endpoint,
+          status: status.to_i,
+          duration_ms: (elapsed * 1000).round(2)
+        }
+        entry[:client] = env["kotoshu.client"] if env["kotoshu.client"]
+        entry[:auth] = env["kotoshu.auth"] if env["kotoshu.auth"]
+        entry[:items] = env["kotoshu.batch_items"] if env["kotoshu.batch_items"]
+        logger.info(JSON.generate(entry))
+      rescue StandardError => e
+        @fallback_logger ||= Logger.new($stderr)
+        @fallback_logger.warn("request logging failed: #{e.class}: #{e.message}")
       end
 
       # Whether the installed kotoshu gem carries the neural grammar
@@ -322,7 +589,8 @@ module Kotoshu
       # file the ResourceManager resolved for `language`. Loading a
       # model (vocab + ONNX session) is expensive; one analyzer per
       # language is kept for the process lifetime. A changed model
-      # file (different path) loads a fresh analyzer.
+      # file (different path) loads a fresh analyzer. The load time is
+      # recorded in the model load histogram (model="semantic").
       #
       # @param language [String] Language code
       # @param model_info [Hash] bundle.model from ResourceManager
@@ -332,10 +600,57 @@ module Kotoshu
         path = model_info[:model_path]
         @semantic_analyzers_mutex.synchronize do
           @semantic_analyzers[[language.to_s, path]] ||= begin
+            started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
             model = Kotoshu::Models::OnnxModel.from_file(path, language_code: language.to_s)
-            Kotoshu::Analyzers::SemanticAnalyzer.new(model)
+            analyzer = Kotoshu::Analyzers::SemanticAnalyzer.new(model)
+            elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+            metrics.observe_model_load(model: "semantic", seconds: elapsed)
+            analyzer
           end
         end
+      end
+
+      # ---- Neural grammar timing ----
+
+      @grammar_load_seen = {}
+      @grammar_load_mutex = Mutex.new
+
+      # Run Kotoshu.grammar_correct. The gem constructs the ONNX tagger
+      # on each call; the first call per language is recorded in the
+      # model load histogram (model="grammar").
+      #
+      # @param text [String]
+      # @param language [String]
+      # @return [Hash] { text:, corrected:, edits: }
+      def self.grammar_correct_timed(text, language)
+        key = language.to_s
+        first = @grammar_load_mutex.synchronize do
+          if @grammar_load_seen[key]
+            false
+          else
+            @grammar_load_seen[key] = true
+            true
+          end
+        end
+        started = Process.clock_gettime(Process::CLOCK_MONOTONIC) if first
+        begin
+          result = Kotoshu.grammar_correct(text, language: language)
+        rescue StandardError
+          @grammar_load_mutex.synchronize { @grammar_load_seen.delete(key) } if first
+          raise
+        end
+        if first
+          elapsed = Process.clock_gettime(Process::CLOCK_MONOTONIC) - started
+          metrics.observe_model_load(model: "grammar", seconds: elapsed)
+        end
+        result
+      end
+
+      # Reset the per-language first-call tracking. Used by the specs.
+      #
+      # @return [void]
+      def self.reset_model_load_tracking!
+        @grammar_load_mutex.synchronize { @grammar_load_seen.clear }
       end
 
       configure do
@@ -344,8 +659,11 @@ module Kotoshu
 
         app_logger = Logger.new($stderr)
         app_logger.level = ENV.fetch("KOTOSHU_SERVER_LOG_LEVEL", Logger::INFO)
+        app_logger.formatter = LOG_FORMATTER
         set :app_logger, app_logger
       end
+
+      use Kotoshu::Server::RequestPipeline
 
       # ---- Endpoints ----
 
@@ -355,7 +673,8 @@ module Kotoshu
           name: "kotoshu-server",
           version: VERSION,
           kotoshu_version: Kotoshu::VERSION,
-          docs: "/v1/health, /v1/version, /v1/languages, /v1/check, /v1/suggest, /v1/detect, /v2/check, /v2/languages"
+          docs: "/v1/health, /v1/version, /v1/languages, /v1/check, /v1/check/batch, " \
+                "/v1/suggest, /v1/detect, /v2/check, /v2/languages, /metrics"
         }.to_json
       end
 
@@ -377,115 +696,60 @@ module Kotoshu
         { cached: cached, supported: cached, model: model }.to_json
       end
 
+      # Prometheus text exposition: request counts, latency histograms by
+      # endpoint, model load time and process RSS.
+      get "/metrics" do
+        content_type "text/plain; version=0.0.4; charset=utf-8"
+        self.class.metrics.render(
+          info: { version: VERSION, kotoshu_version: Kotoshu::VERSION }
+        )
+      end
+
       post "/v1/check" do
-        body = parse_json_body(request.body.read)
-        text = body["text"]
-        language = body["language"] || ENV.fetch("KOTOSHU_SERVER_DEFAULT_LANG", "en")
-        format_hint = body["format"] || "full"
-        want_model = model_request_flag(body["model"], language)
+        body = parse_json_body(read_request_body)
+        content_type :json
+        run_check(body).to_json
+      end
 
-        halt_with_error(400, "missing 'text'") unless text.is_a?(String)
-
-        want = want_model ? %i[spelling model] : %i[spelling]
-        # Grammar checks are rule-only and bundled with the gem — no
-        # setup step. Soft-gated: kotoshu >= the grammar release; on
-        # older gems the flag is simply ignored.
-        grammar_errors =
-          if body["grammar"] && Kotoshu.respond_to?(:grammar_check)
-            Kotoshu.grammar_check(text, language: language)
-          end
-        # Neural grammar correction (issue #499): on by default when a
-        # grammar model is present for the language, or explicitly
-        # requested with "grammar_model": true. The model is read from
-        # the gem cache (KOTOSHU_SERVER_GRAMMAR_LANGS pre-warms it).
-        want_neural = if body.key?("grammar_model")
-                        truthy?(body["grammar_model"])
-                      else
-                        self.class.grammar_model_available?(language)
-                      end
-        grammar_result = nil
-        if want_neural
-          if !self.class.neural_grammar_supported?
-            halt 422, { "Content-Type" => "application/json" },
-                 {
-                   error: "resource_not_setup",
-                   message: "neural grammar correction is not available in this kotoshu gem",
-                   hint: "upgrade the kotoshu gem to a release with Kotoshu.grammar_correct"
-                 }.to_json
-          end
-          unless self.class.grammar_model_available?(language)
-            halt 422, { "Content-Type" => "application/json" },
-                 {
-                   error: "resource_not_setup",
-                   message: "no grammar model set up for language '#{language}'",
-                   hint: "list it in KOTOSHU_SERVER_GRAMMAR_LANGS and restart"
-                 }.to_json
-          end
-          grammar_result = begin
-            Kotoshu.grammar_correct(text, language: language)
-          rescue LoadError => e
-            # onnxruntime is an optional gem; the neural tagger raises
-            # LoadError from inside its constructor when it is absent.
-            halt 503, { "Content-Type" => "application/json" },
-                 {
-                   error: "onnx_unavailable",
-                   message: e.message,
-                   hint: "install the onnxruntime gem to run the neural grammar model"
-                 }.to_json
-          end
+      # Batch check: many texts in one request, bounded by
+      # KOTOSHU_SERVER_BATCH_MAX_ITEMS and the body size limit. Each item
+      # is checked like /v1/check; a failing item carries its own status
+      # and error object and does not fail the batch.
+      post "/v1/check/batch" do
+        body = parse_json_body(read_request_body)
+        unless body.is_a?(Hash) && body["texts"].is_a?(Array)
+          raise ApiError.new(400, { error: "invalid_request", message: "'texts' must be an array" })
         end
-        result = with_resource(language, want: want) do |checker, bundle|
-          if want_model && bundle.model.nil?
-            # The gem resolves a nil model for languages that cannot
-            # have one; an explicit request must not silently degrade.
-            halt 422, { "Content-Type" => "application/json" },
-                 {
-                   error: "resource_not_setup",
-                   message: "no semantic model set up for language '#{language}'",
-                   hint: "list it in KOTOSHU_SERVER_MODEL_LANGS and restart"
-                 }.to_json
-          end
-          check_result = checker.check(text)
-          want_model ? rerank_semantic(language, check_result, text, bundle.model) : check_result
+
+        texts = body["texts"]
+        max_items = self.class.batch_max_items
+        if texts.length > max_items
+          raise ApiError.new(400, {
+                               error: "batch_too_large",
+                               message: "batch has #{texts.length} items; the limit is #{max_items}",
+                               limit: max_items
+                             })
+        end
+
+        env["kotoshu.batch_items"] = texts.length
+        defaults = %w[language format model grammar grammar_model].each_with_object({}) do |key, acc|
+          acc[key] = body[key] if body.key?(key)
+        end
+        allowed = %w[text language format model grammar grammar_model]
+        results = texts.each_with_index.map do |item, index|
+          batch_item_result(item, index, defaults, allowed)
         end
 
         content_type :json
-        payload =
-          case format_hint
-          when "errors" then serialize_errors(result)
-          else serialize_full(result)
-          end
-        if grammar_errors
-          payload = payload.merge("grammar_errors" => grammar_errors.map do |e|
-            {
-              "rule_id" => e[:rule_id],
-              "start_offset" => e[:start_offset],
-              "end_offset" => e[:end_offset],
-              "message" => e[:message],
-              "suggestions" => e[:suggestions]
-            }
-          end)
-        end
-        if grammar_result
-          payload = payload.merge(
-            "grammar_corrected" => grammar_result[:corrected],
-            "grammar_edits" => grammar_result[:edits].map do |e|
-              {
-                "start_offset" => e[:start_offset],
-                "end_offset" => e[:end_offset],
-                "before" => e[:before],
-                "after" => e[:after],
-                "label" => e[:label],
-                "confidence" => e[:confidence]
-              }
-            end
-          )
-        end
-        payload.to_json
+        {
+          results: results,
+          count: results.length,
+          failed: results.count { |r| r[:status] != 200 }
+        }.to_json
       end
 
       post "/v1/suggest" do
-        body = parse_json_body(request.body.read)
+        body = parse_json_body(read_request_body)
         word = body["word"]
         language = body["language"] || ENV.fetch("KOTOSHU_SERVER_DEFAULT_LANG", "en")
         max = body["max"]&.to_i
@@ -501,7 +765,7 @@ module Kotoshu
       end
 
       post "/v1/detect" do
-        body = parse_json_body(request.body.read)
+        body = parse_json_body(read_request_body)
         text = body["text"]
         halt_with_error(400, "missing 'text'") unless text.is_a?(String)
 
@@ -510,15 +774,18 @@ module Kotoshu
         { language: language, confidence: confidence, engine: engine }.to_json
       end
 
-      # ---- LanguageTool-compatible surface (issue #496) ----
+      # ---- LanguageTool-compatible surface (issue #496, #533) ----
       #
       # POST /v2/check and GET /v2/languages implement the subset of the
       # LanguageTool JSON API that editor plugins (the VS Code
       # LanguageTool extension, LTeX and other clients) speak, over the
       # same engine the /v1 routes use. Spelling findings map to matches
       # with replacements; grammar matches (rule-based) are included when
-      # the request sets kotoshuGrammar=true. LanguageTool rule/category
-      # filters and the personal dictionary endpoints are not implemented.
+      # the request sets kotoshuGrammar=true. The LanguageTool rule and
+      # category filters (enabledRules, disabledRules, enabledCategories,
+      # disabledCategories, enabledOnly), level and preferredVariants are
+      # handled as documented in docs/LANGUAGETOOL-COMPATIBILITY.md; the
+      # /v2/words personal dictionary endpoints are not implemented.
       get "/v2/languages" do
         content_type :json
         Kotoshu.supported_languages.map { |c| lt_language_entry(c) }.to_json
@@ -529,7 +796,8 @@ module Kotoshu
         text = params["text"]
         halt_with_error(400, "missing 'text'") unless text.is_a?(String)
 
-        code, detected = resolve_lt_language(params["language"], text)
+        code, detected = resolve_lt_language(params["language"], text,
+                                             preferred_variants: params["preferredVariants"])
         language = code.split(/[-_]/).first
 
         result = with_resource(language) { |checker| checker.check(text) }
@@ -538,6 +806,7 @@ module Kotoshu
         if truthy?(params["kotoshuGrammar"]) && Kotoshu.respond_to?(:grammar_check)
           matches.concat(lt_grammar_matches(text, language))
         end
+        matches = lt_filter_matches(matches, params)
         matches.sort_by! { |m| [m["offset"].to_i, m["length"].to_i] }
 
         content_type :json
@@ -551,12 +820,34 @@ module Kotoshu
         }.to_json
       end
 
+      # Every request passes the optional API-key check and the token
+      # bucket before reaching a route. Operational routes (probes,
+      # version, metrics) are exempt; see PUBLIC_PATHS and
+      # RATE_LIMIT_EXEMPT_PATHS.
+      before do
+        enforce_authentication!
+        enforce_rate_limit!
+      end
+
       # ---- Error handling ----
+
+      error ConfigError do
+        status 500
+        content_type :json
+        { error: "config", message: env["sinatra.error"].message }.to_json
+      end
 
       error Kotoshu::Server::ModelConfigError do
         status 500
         content_type :json
         { error: "model_config", message: env["sinatra.error"].message }.to_json
+      end
+
+      error ApiError do
+        e = env["sinatra.error"]
+        status e.status
+        content_type :json
+        e.payload.to_json
       end
 
       error Kotoshu::Models::OnnxModel::OnnxUnavailable do
@@ -597,9 +888,254 @@ module Kotoshu
           JSON.parse(body)
         end
 
+        # Read the request body bounded by KOTOSHU_SERVER_MAX_BODY_BYTES.
+        # RequestPipeline enforces the limit before Sinatra parses form
+        # parameters; this is the in-route guard for the JSON endpoints.
+        def read_request_body
+          limit = self.class.max_body_bytes
+          declared = request.env["CONTENT_LENGTH"]
+          if declared && !declared.to_s.empty? && declared.to_i > limit
+            raise payload_too_large_error(limit)
+          end
+
+          body = request.body.read(limit + 1)
+          body = body.nil? ? +"" : body
+          raise payload_too_large_error(limit) if body.bytesize > limit
+
+          body
+        end
+
+        def payload_too_large_error(limit)
+          ApiError.new(413, {
+                         error: "payload_too_large",
+                         message: "request body exceeds #{limit} bytes",
+                         limit: limit
+                       })
+        end
+
         def halt_with_error(code, message)
-          halt code, { "Content-Type" => "application/json" },
-               { error: "invalid_request", message: message }.to_json
+          raise ApiError.new(code, { error: "invalid_request", message: message })
+        end
+
+        # ---- Optional API-key auth and rate limiting ----
+
+        # Authenticate the request when KOTOSHU_SERVER_API_KEYS is set.
+        # Public paths and (unless KOTOSHU_SERVER_METRICS_REQUIRE_AUTH is
+        # set) /metrics stay open. Keys come from Authorization: Bearer
+        # or X-API-Key; invalid keys answer 401 without echoing them.
+        def enforce_authentication!
+          presented = presented_api_key
+          if presented && self.class.valid_api_key?(presented)
+            @api_key = presented
+            env["kotoshu.auth"] = "api_key"
+            env["kotoshu.client"] = api_key_client_id(presented)
+            return
+          end
+          env["kotoshu.client"] ||= client_address
+          return unless self.class.auth_enabled?
+          return if self.class.auth_exempt?(request.path_info)
+
+          headers "WWW-Authenticate" => 'Bearer realm="kotoshu-server"'
+          raise ApiError.new(401, { error: "unauthorized", message: "missing or invalid API key" })
+        end
+
+        def enforce_rate_limit!
+          env["kotoshu.client"] ||= client_address
+          limiter = self.class.rate_limiter
+          return unless limiter.enabled?
+          return if self.class::RATE_LIMIT_EXEMPT_PATHS.include?(request.path_info)
+
+          allowed, retry_after = limiter.acquire(env["kotoshu.client"])
+          return if allowed
+
+          retry_after = [retry_after.ceil, 1].max
+          headers "Retry-After" => retry_after.to_s
+          raise ApiError.new(429, {
+                               error: "rate_limited",
+                               message: "rate limit exceeded",
+                               retry_after: retry_after
+                             })
+        end
+
+        def presented_api_key
+          auth = request.env["HTTP_AUTHORIZATION"].to_s
+          if auth =~ /\ABearer\s+(.+)\z/i
+            key = Regexp.last_match(1).strip
+            return key.empty? ? nil : key
+          end
+          key = request.env["HTTP_X_API_KEY"].to_s.strip
+          key.empty? ? nil : key
+        end
+
+        def client_address
+          request.ip.to_s
+        end
+
+        # Rate-limit/log identity for an API key: a short digest, so the
+        # key itself is never logged or stored in the bucket map.
+        def api_key_client_id(key)
+          "key:#{Digest::SHA256.hexdigest(key)[0, 12]}"
+        end
+
+        # ---- /v1/check engine (shared with /v1/check/batch) ----
+
+        # Run one check request and return the JSON payload hash. Raises
+        # ApiError (and the gem's resource errors) so /v1/check renders
+        # them as a response and /v1/check/batch records them per item
+        # without failing the batch.
+        #
+        # @param body [Hash] { "text", "language"?, "format"?, "model"?,
+        #   "grammar"?, "grammar_model"? }
+        # @return [Hash] the /v1/check payload
+        def run_check(body, default_language: ENV.fetch("KOTOSHU_SERVER_DEFAULT_LANG", "en"))
+          text = body["text"]
+          language = body["language"] || default_language
+          format_hint = body["format"] || "full"
+          want_model = model_request_flag(body["model"], language)
+
+          halt_with_error(400, "missing 'text'") unless text.is_a?(String)
+
+          want = want_model ? %i[spelling model] : %i[spelling]
+          # Grammar checks are rule-only and bundled with the gem — no
+          # setup step. Soft-gated: kotoshu >= the grammar release; on
+          # older gems the flag is simply ignored.
+          grammar_errors =
+            if body["grammar"] && Kotoshu.respond_to?(:grammar_check)
+              Kotoshu.grammar_check(text, language: language)
+            end
+          # Neural grammar correction (issue #499): on by default when a
+          # grammar model is present for the language, or explicitly
+          # requested with "grammar_model": true. The model is read from
+          # the gem cache (KOTOSHU_SERVER_GRAMMAR_LANGS pre-warms it).
+          want_neural = if body.key?("grammar_model")
+                          truthy?(body["grammar_model"])
+                        else
+                          self.class.grammar_model_available?(language)
+                        end
+          grammar_result = nil
+          if want_neural
+            unless self.class.neural_grammar_supported?
+              raise ApiError.new(422, {
+                                   error: "resource_not_setup",
+                                   message: "neural grammar correction is not available in this kotoshu gem",
+                                   hint: "upgrade the kotoshu gem to a release with Kotoshu.grammar_correct"
+                                 })
+            end
+            unless self.class.grammar_model_available?(language)
+              raise ApiError.new(422, {
+                                   error: "resource_not_setup",
+                                   message: "no grammar model set up for language '#{language}'",
+                                   hint: "list it in KOTOSHU_SERVER_GRAMMAR_LANGS and restart"
+                                 })
+            end
+            grammar_result = begin
+              self.class.grammar_correct_timed(text, language)
+            rescue LoadError => e
+              # onnxruntime is an optional gem; the neural tagger raises
+              # LoadError from inside its constructor when it is absent.
+              raise ApiError.new(503, {
+                                   error: "onnx_unavailable",
+                                   message: e.message,
+                                   hint: "install the onnxruntime gem to run the neural grammar model"
+                                 })
+            end
+          end
+          result = with_resource(language, want: want) do |checker, bundle|
+            if want_model && bundle.model.nil?
+              # The gem resolves a nil model for languages that cannot
+              # have one; an explicit request must not silently degrade.
+              raise ApiError.new(422, {
+                                   error: "resource_not_setup",
+                                   message: "no semantic model set up for language '#{language}'",
+                                   hint: "list it in KOTOSHU_SERVER_MODEL_LANGS and restart"
+                                 })
+            end
+            check_result = checker.check(text)
+            want_model ? rerank_semantic(language, check_result, text, bundle.model) : check_result
+          end
+
+          payload =
+            case format_hint
+            when "errors" then serialize_errors(result)
+            else serialize_full(result)
+            end
+          if grammar_errors
+            payload = payload.merge("grammar_errors" => grammar_errors.map do |e|
+              {
+                "rule_id" => e[:rule_id],
+                "start_offset" => e[:start_offset],
+                "end_offset" => e[:end_offset],
+                "message" => e[:message],
+                "suggestions" => e[:suggestions]
+              }
+            end)
+          end
+          if grammar_result
+            payload = payload.merge(
+              "grammar_corrected" => grammar_result[:corrected],
+              "grammar_edits" => grammar_result[:edits].map do |e|
+                {
+                  "start_offset" => e[:start_offset],
+                  "end_offset" => e[:end_offset],
+                  "before" => e[:before],
+                  "after" => e[:after],
+                  "label" => e[:label],
+                  "confidence" => e[:confidence]
+                }
+              end
+            )
+          end
+          payload
+        end
+
+        # One /v1/check/batch result row: { index, status, result } on
+        # success, { index, status, error } on failure.
+        def batch_item_result(item, index, defaults, allowed)
+          params =
+            case item
+            when String then defaults.merge("text" => item)
+            when Hash then defaults.merge(item.compact)
+            end
+          unless params.is_a?(Hash)
+            return {
+              index: index,
+              status: 400,
+              error: {
+                error: "invalid_request",
+                message: "item must be a string or an object with a 'text' field"
+              }
+            }
+          end
+
+          clean = params.each_with_object({}) do |(key, value), acc|
+            acc[key.to_s] = value if allowed.include?(key.to_s)
+          end
+          { index: index, status: 200, result: run_check(clean) }
+        rescue ApiError => e
+          { index: index, status: e.status, error: e.payload }
+        rescue Kotoshu::ResourceNotSetupError => e
+          {
+            index: index,
+            status: 422,
+            error: {
+              error: "resource_not_setup",
+              message: e.message,
+              hint: "POST /v1/admin/setup with {language: \"...\"} (admin only)"
+            }
+          }
+        rescue Kotoshu::Models::OnnxModel::OnnxUnavailable => e
+          {
+            index: index,
+            status: 503,
+            error: {
+              error: "onnx_unavailable",
+              message: e.message,
+              hint: "install the onnxruntime gem, or stop setting model langs"
+            }
+          }
+        rescue StandardError => e
+          settings.app_logger&.error("batch item #{index} failed: #{e.class}: #{e.message}")
+          { index: index, status: 500, error: { error: "internal", message: e.message } }
         end
 
         def with_resource(language, want: %i[spelling])
@@ -624,16 +1160,17 @@ module Kotoshu
           when nil then self.class.model_available?(language)
           when true
             unless self.class.semantic_models_supported?
-              halt 503, { "Content-Type" => "application/json" },
-                   {
-                     error: "model_unsupported",
-                     message: "semantic models require kotoshu >= 0.7.0 " \
-                              "(installed: #{Kotoshu::VERSION})"
-                   }.to_json
+              raise ApiError.new(503, {
+                                   error: "model_unsupported",
+                                   message: "semantic models require kotoshu >= 0.7.0 " \
+                                            "(installed: #{Kotoshu::VERSION})"
+                                 })
             end
             true
           when false then false
-          else halt_with_error(400, "'model' must be true or false")
+          else
+            raise ApiError.new(400, { error: "invalid_request",
+                                      message: "'model' must be true or false" })
           end
         end
 
@@ -789,7 +1326,7 @@ module Kotoshu
         # Read a /v2 request body: form-encoded (the LanguageTool
         # clients' encoding) or JSON.
         def parse_lt_params(request)
-          body = request.body.read
+          body = read_request_body
           return {} if body.nil? || body.empty?
           if request.media_type.to_s.include?("json")
             JSON.parse(body)
@@ -803,9 +1340,11 @@ module Kotoshu
         end
 
         # Resolve the requested LanguageTool language code ("en-US",
-        # "en", "auto") to [code, detected]. Unknown codes pass through
-        # so the resource layer raises its normal 422.
-        def resolve_lt_language(requested, text)
+        # "en", "auto") to [code, detected]. For auto-detection,
+        # preferredVariants ("en-US,de-DE") picks the matching variant
+        # of the detected language when one is listed. Unknown codes
+        # pass through so the resource layer raises its normal 422.
+        def resolve_lt_language(requested, text, preferred_variants: nil)
           req = requested.to_s.strip
           if req.empty? || req.casecmp("auto").zero?
             detected = begin
@@ -814,12 +1353,55 @@ module Kotoshu
               nil
             end
             code = detected.respond_to?(:code) ? detected.code.to_s : ENV.fetch("KOTOSHU_SERVER_DEFAULT_LANG", "en")
+            code = lt_preferred_variant(code, preferred_variants)
             return [code, true]
           end
           return [req, false] if Kotoshu.language_registered?(req)
           base = req.split(/[-_]/).first
           return [base, false] if base && Kotoshu.language_registered?(base)
           [req, false]
+        end
+
+        # Pick the variant from a LanguageTool preferredVariants list
+        # (e.g. "en-US,de-DE") whose base matches the detected code.
+        def lt_preferred_variant(detected_code, preferred_variants)
+          list = lt_list(preferred_variants)
+          return detected_code if list.empty?
+
+          base = detected_code.to_s.split(/[-_]/).first.to_s.downcase
+          match = list.find { |variant| variant.split(/[-_]/).first.to_s.downcase == base }
+          match || detected_code
+        end
+
+        # Comma- or whitespace-separated LanguageTool list parameter.
+        def lt_list(value)
+          value.to_s.split(/[,\s]+/).map(&:strip).reject(&:empty?)
+        end
+
+        # Apply the LanguageTool rule and category filters. disabledRules
+        # and disabledCategories always remove matching matches;
+        # enabledRules and enabledCategories act as a whitelist only when
+        # enabledOnly=true (the LanguageTool default is to check every
+        # rule). Disabled wins over enabled.
+        def lt_filter_matches(matches, params)
+          enabled_rules = lt_list(params["enabledRules"])
+          disabled_rules = lt_list(params["disabledRules"])
+          enabled_categories = lt_list(params["enabledCategories"]).map(&:upcase)
+          disabled_categories = lt_list(params["disabledCategories"]).map(&:upcase)
+          enabled_only = truthy?(params["enabledOnly"])
+
+          matches.reject do |match|
+            rule = match["rule"] || {}
+            rule_id = rule["id"].to_s
+            category_id = (rule["category"] || {})["id"].to_s.upcase
+            next true if disabled_rules.include?(rule_id) || disabled_categories.include?(category_id)
+
+            if enabled_only
+              enabled = enabled_rules.include?(rule_id) || enabled_categories.include?(category_id)
+              next true unless enabled
+            end
+            false
+          end
         end
 
         def lt_language_entry(code)
@@ -940,5 +1522,3 @@ module Kotoshu
     end
   end
 end
-
-require "time"

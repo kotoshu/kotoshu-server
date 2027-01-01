@@ -5,6 +5,7 @@ source "https://rubygems.org"
 gemspec
 
 group :development, :test do
+  gem "json_schemer", "~> 2.0"
   gem "kotoshu", "~> 1.0"
   gem "rack-test", "~> 2.1"
   gem "rspec", "~> 3.12"
