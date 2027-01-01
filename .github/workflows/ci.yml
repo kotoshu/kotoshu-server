@@ -44,3 +44,10 @@ jobs:
           helm template kotoshu deploy/helm/kotoshu-server \
             --set persistence.enabled=true --set grammarLangs="en" \
             --set serviceAccount.create=true > /dev/null
+          helm template kotoshu deploy/helm/kotoshu-server \
+            -f deploy/helm/kotoshu-server/values-airgap.yaml > /dev/null
+          helm template kotoshu deploy/helm/kotoshu-server \
+            --set auth.enabled=true --set 'auth.apiKeys={key-one,key-two}' \
+            --set metrics.requireAuth=true --set rateLimit.requestsPerSecond=10 \
+            --set rateLimit.burst=20 --set metrics.prometheusAnnotations=false \
+            > /dev/null

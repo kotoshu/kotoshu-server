@@ -58,3 +58,15 @@ The service account name to use.
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+The Secret holding KOTOSHU_SERVER_API_KEYS: auth.existingSecret when set,
+otherwise the Secret created by the chart.
+*/}}
+{{- define "kotoshu-server.authSecretName" -}}
+{{- if .Values.auth.existingSecret }}
+{{- .Values.auth.existingSecret }}
+{{- else }}
+{{- printf "%s-auth" (include "kotoshu-server.fullname" .) }}
+{{- end }}
+{{- end }}

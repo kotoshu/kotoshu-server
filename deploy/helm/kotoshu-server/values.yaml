@@ -26,6 +26,43 @@ logLevel: info           # KOTOSHU_SERVER_LOG_LEVEL
 offline: true            # KOTOSHU_OFFLINE
 extraEnv: []
 
+# Optional API-key authentication. When enabled, every API route requires
+# Authorization: Bearer <key> or X-API-Key: <key>; /, /v1/health and
+# /v1/version stay public for probes.
+auth:
+  enabled: false
+  # Plaintext keys rendered into a Secret created by the chart. Prefer
+  # existingSecret in production.
+  apiKeys: []
+  # Name of an existing Secret holding the keys (key: auth.secretKey).
+  # When set, the chart does not create a Secret and ignores apiKeys.
+  existingSecret: ""
+  secretKey: api-keys
+
+# Prometheus scrape annotations on the pod pointing at /metrics on the
+# service port. The endpoint is public by default; set requireAuth=true
+# (KOTOSHU_SERVER_METRICS_REQUIRE_AUTH=1) to require an API key when auth
+# is enabled — a Prometheus scrape then needs the bearer token (for
+# example via a ServiceMonitor with authorization).
+metrics:
+  prometheusAnnotations: true
+  requireAuth: false
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: /metrics
+    prometheus.io/port: "9292"
+
+# Token-bucket rate limiting per client (API-key digest when auth is on,
+# otherwise the client address). requestsPerSecond 0 disables limiting.
+rateLimit:
+  requestsPerSecond: 0
+  burst: 0                # 0 = ceiling of requestsPerSecond
+
+# Request limits.
+limits:
+  maxBodyBytes: "1048576" # KOTOSHU_SERVER_MAX_BODY_BYTES (1 MiB); 413 above
+  batchMaxItems: 100      # KOTOSHU_SERVER_BATCH_MAX_ITEMS; /v1/check/batch
+
 service:
   type: ClusterIP
   port: 9292

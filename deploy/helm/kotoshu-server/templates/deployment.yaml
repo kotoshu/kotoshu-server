@@ -11,7 +11,14 @@ spec:
       {{- include "kotoshu-server.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      {{- $annotations := dict }}
       {{- with .Values.podAnnotations }}
+      {{- $annotations = merge $annotations . }}
+      {{- end }}
+      {{- if and .Values.metrics.prometheusAnnotations .Values.metrics.annotations }}
+      {{- $annotations = merge $annotations .Values.metrics.annotations }}
+      {{- end }}
+      {{- with $annotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
@@ -69,6 +76,25 @@ spec:
             {{- end }}
             - name: KOTOSHU_OFFLINE
               value: {{ .Values.offline | ternary "1" "0" | quote }}
+            {{- if .Values.auth.enabled }}
+            - name: KOTOSHU_SERVER_API_KEYS
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "kotoshu-server.authSecretName" . }}
+                  key: {{ .Values.auth.secretKey | quote }}
+            {{- end }}
+            - name: KOTOSHU_SERVER_METRICS_REQUIRE_AUTH
+              value: {{ .Values.metrics.requireAuth | ternary "1" "0" | quote }}
+            - name: KOTOSHU_SERVER_RATE_LIMIT
+              value: {{ .Values.rateLimit.requestsPerSecond | quote }}
+            {{- if .Values.rateLimit.burst }}
+            - name: KOTOSHU_SERVER_RATE_BURST
+              value: {{ .Values.rateLimit.burst | quote }}
+            {{- end }}
+            - name: KOTOSHU_SERVER_MAX_BODY_BYTES
+              value: {{ .Values.limits.maxBodyBytes | quote }}
+            - name: KOTOSHU_SERVER_BATCH_MAX_ITEMS
+              value: {{ .Values.limits.batchMaxItems | quote }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}

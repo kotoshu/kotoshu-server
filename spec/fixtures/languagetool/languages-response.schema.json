@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kotoshu.org/schemas/languagetool-languages-response.schema.json",
+  "title": "LanguageTool /v2/languages response (compatible subset)",
+  "description": "Response contract LanguageTool 6.x clients read from GET /v2/languages.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["name", "code", "longCode", "isVariant"],
+    "properties": {
+      "name": { "type": "string", "minLength": 1 },
+      "code": { "type": "string", "minLength": 1 },
+      "longCode": { "type": "string", "minLength": 1 },
+      "isVariant": { "type": "boolean" }
+    },
+    "additionalProperties": true
+  }
+}

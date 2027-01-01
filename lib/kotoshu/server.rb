@@ -19,6 +19,7 @@ module Kotoshu
     def self.run!(port: ENV.fetch("KOTOSHU_SERVER_PORT", 9292), bind: ENV.fetch("KOTOSHU_SERVER_BIND", "0.0.0.0"))
       App.validate_model_config!
       App.validate_grammar_config!
+      App.validate_security_config!
       unless ENV.fetch("KOTOSHU_SERVER_LAZY", "0") == "1"
         App.prewarm_async!(App.configured_languages)
       end
