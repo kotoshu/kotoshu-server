@@ -99,10 +99,10 @@ pod needs no network. Build on a connected host:
 
 ```bash
 docker build \
-  --build-arg KOTOSHU_SERVER_VERSION=1.2.4 \
+  --build-arg KOTOSHU_SERVER_VERSION=1.2.5 \
   --build-arg KOTOSHU_PREWARM_LANGS="en de" \
   --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-  -t kotoshu-server:1.2.4 .
+  -t kotoshu-server:1.2.5 .
 ```
 
 On an arm64 host add `--platform linux/amd64`: the image targets x86-64 Linux.
@@ -114,11 +114,11 @@ lists); `KOTOSHU_PREWARM_GRAMMAR_LANGS` fetches the neural grammar models
 Save, checksum, transfer, load:
 
 ```bash
-docker save kotoshu-server:1.2.4 | gzip > kotoshu-server-1.2.4.tar.gz
-sha256sum kotoshu-server-1.2.4.tar.gz > kotoshu-server-1.2.4.tar.gz.sha256
+docker save kotoshu-server:1.2.5 | gzip > kotoshu-server-1.2.5.tar.gz
+sha256sum kotoshu-server-1.2.5.tar.gz > kotoshu-server-1.2.5.tar.gz.sha256
 # on the air-gapped host
-sha256sum -c kotoshu-server-1.2.4.tar.gz.sha256
-docker load < kotoshu-server-1.2.4.tar.gz
+sha256sum -c kotoshu-server-1.2.5.tar.gz.sha256
+docker load < kotoshu-server-1.2.5.tar.gz
 ```
 
 A ready-to-edit example lives in
@@ -177,4 +177,8 @@ same time; `values-airgap.yaml` sets 6Gi for one English model.
   `grammar_model: true` returned `grammar_corrected` and `grammar_edits`,
   `/v2/check` answered, `/app/sbom.cdx.json` listed the 117 installed gems,
   and a language that was not baked in answered 422 without network access.
+- The LanguageTool compatibility probe (17 schema checks) passes against
+  the kotoshu-server 1.2.4 image; the 1.2.5 features (batch, auth, rate
+  limits, metrics, request limits, `/v2` filters) are covered by the
+  server spec suite.
 - Not run: a `helm install` against a live Kubernetes cluster.
