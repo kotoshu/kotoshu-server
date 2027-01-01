@@ -50,11 +50,13 @@ pod needs no network. Build on a connected host:
 
 ```bash
 docker build \
-  --build-arg KOTOSHU_SERVER_VERSION=1.2.3 \
+  --build-arg KOTOSHU_SERVER_VERSION=1.2.4 \
   --build-arg KOTOSHU_PREWARM_LANGS="en de" \
   --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-  -t kotoshu-server:1.2.3 .
+  -t kotoshu-server:1.2.4 .
 ```
+
+On an arm64 host add `--platform linux/amd64`: the image targets x86-64 Linux.
 
 `KOTOSHU_PREWARM_LANGS` sets up the spelling dictionaries (and frequency
 lists); `KOTOSHU_PREWARM_GRAMMAR_LANGS` fetches the neural grammar models
@@ -63,11 +65,11 @@ lists); `KOTOSHU_PREWARM_GRAMMAR_LANGS` fetches the neural grammar models
 Save, checksum, transfer, load:
 
 ```bash
-docker save kotoshu-server:1.2.3 | gzip > kotoshu-server-1.2.3.tar.gz
-sha256sum kotoshu-server-1.2.3.tar.gz > kotoshu-server-1.2.3.tar.gz.sha256
+docker save kotoshu-server:1.2.4 | gzip > kotoshu-server-1.2.4.tar.gz
+sha256sum kotoshu-server-1.2.4.tar.gz > kotoshu-server-1.2.4.tar.gz.sha256
 # on the air-gapped host
-sha256sum -c kotoshu-server-1.2.3.tar.gz.sha256
-docker load < kotoshu-server-1.2.3.tar.gz
+sha256sum -c kotoshu-server-1.2.4.tar.gz.sha256
+docker load < kotoshu-server-1.2.4.tar.gz
 ```
 
 Install with the loaded image (leave `persistence.enabled=false`: a fresh
@@ -76,7 +78,7 @@ PVC would hide the baked cache):
 ```bash
 helm install kotoshu deploy/helm/kotoshu-server \
   --set image.repository=kotoshu-server \
-  --set image.tag=1.2.3 \
+  --set image.tag=1.2.4 \
   --set image.pullPolicy=Never \
   --set languages="en de" \
   --set grammarLangs="en" \
@@ -89,6 +91,12 @@ volume from a connected host.
 
 ## What is verified
 
-The chart renders with `helm lint` and `helm template` (see the repository
-PR); the server's own routes, OpenAPI contract and specs are in the parent
-repository.
+- `helm lint` and `helm template` run in the server CI (the Helm chart job).
+- The air-gapped image (kotoshu-server 1.2.4, `--platform linux/amd64`) was
+  built, saved, checksummed, loaded and run with `--network none` on
+  2027-01-01: `/v1/health` reported `ready: {en, de}`, `/v1/check` with
+  `grammar_model: true` returned `grammar_corrected` and `grammar_edits`,
+  `/v2/check` answered, `/app/sbom.cdx.json` listed the 117 installed gems,
+  and a language that was not baked in answered 422 without network access.
+- Not run: a `helm install` against a live Kubernetes cluster; the server's
+  routes, OpenAPI contract and specs live in the parent repository.

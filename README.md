@@ -229,7 +229,7 @@ tarball (`image.pullPolicy=Never`):
 docker build \
   --build-arg KOTOSHU_PREWARM_LANGS="en de" \
   --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-  -t kotoshu-server:1.2.3 .
+  -t kotoshu-server:1.2.4 .
 ```
 
 `KOTOSHU_PREWARM_GRAMMAR_LANGS` is optional (0.2–0.85 GB per model). The
@@ -237,6 +237,12 @@ image default `KOTOSHU_OFFLINE=1` already refuses downloads at request time;
 the build-time pre-warm is the only network access. The image also installs
 the `onnxruntime` gem (neural grammar and semantic models) and carries a
 CycloneDX 1.6 SBOM of its installed gem set at `/app/sbom.cdx.json`.
+
+Verified 2027-01-01: the 1.2.4 image built with these arguments (on an arm64
+host with `--platform linux/amd64`), saved, checksummed, loaded and run with
+`--network none` answered `/v1/health` (`ready: {en, de}`), `/v1/check`
+with `grammar_model: true` returned `grammar_corrected` and `grammar_edits`,
+`/v2/check` answered, and `/app/sbom.cdx.json` listed the 117 installed gems.
 
 ## Configuration
 
