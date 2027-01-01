@@ -95,6 +95,32 @@ curl -X POST http://127.0.0.1:9292/v1/check \
 Requires kotoshu >= 1.0.9 (the release that ships the rule tiers);
 on older gems the flag is ignored.
 
+### Rule packs (`profile` / `rules`)
+
+A named rule pack selects the tier (issues #524, #530): `"profile": "iso"`
+(ISO/IEC house style), `"oiml"` (OIML SMART writing style), `"legal"`
+(legal drafting) or `"plain"` (plain language with readability scores).
+`"rules"` takes a pack name or a comma-separated list (or array) of rule
+ids. Either implies `grammar: true`. Findings keep the existing
+`grammar_errors` shape and add `severity`, `line`, `column`, `rationale`
+and, where the rule has one, the advisory `wcag` relation; the response
+echoes `profile`, and for `plain` carries the document and per-paragraph
+`readability` scores (advisory heuristics). An unknown profile or rule
+id answers 422 (`unknown_rule_profile`); a kotoshu gem without the
+rule-pack surface answers 422 (`rule_profiles_not_available`) rather
+than silently ignoring the selection. AsciiDoc/Markdown sources are
+checked on prose only (code blocks and attributes skipped).
+
+```bash
+curl -X POST http://127.0.0.1:9292/v1/check \
+  -H "Content-Type: application/json" \
+  -d '{"text": "The device must work.", "language": "en", "profile": "iso"}'
+```
+
+`/v1/check/batch` accepts `profile`/`rules` as request defaults or per
+item. `/v2/check` accepts the same selection as `kotoshuProfile` /
+`kotoshuRules` alongside `kotoshuGrammar=true`.
+
 ## Neural grammar correction (models)
 
 `POST /v1/check` accepts `"grammar_model": true` to run the neural
@@ -146,13 +172,13 @@ the installed gem — the 0.1.1 behavior, byte for byte.
 | `GET` | `/v1/health` | — | `{ status, ready, timestamp }` |
 | `GET` | `/v1/version` | — | `{ server, kotoshu, ruby }` |
 | `GET` | `/v1/languages` | — | `{ cached, supported, model }` |
-| `POST` | `/v1/check` | `{ text, language?, format?, model?, grammar?, grammar_model? }` | `{ file, word_count, errors: [...], grammar_errors: [...], grammar_corrected?, grammar_edits?: [...] }` |
-| `POST` | `/v1/check/batch` | `{ texts: [ string \| { text, language?, format?, model?, grammar?, grammar_model? } ], language?, format?, model?, grammar?, grammar_model? }` | `{ results: [{ index, status, result \| error }], count, failed }` |
+| `POST` | `/v1/check` | `{ text, language?, format?, model?, grammar?, grammar_model?, profile?, rules? }` | `{ file, word_count, errors: [...], grammar_errors: [...], profile?, readability?, grammar_corrected?, grammar_edits?: [...] }` |
+| `POST` | `/v1/check/batch` | `{ texts: [ string \| { text, language?, format?, model?, grammar?, grammar_model?, profile?, rules? } ], language?, format?, model?, grammar?, grammar_model?, profile?, rules? }` | `{ results: [{ index, status, result \| error }], count, failed }` |
 | `POST` | `/v1/suggest` | `{ word, language?, max? }` | `{ word, suggestions: [...] }` |
 | `POST` | `/v1/detect` | `{ text }` | `{ language, confidence, engine }` |
 | `GET` | `/metrics` | — | Prometheus text exposition 0.0.4 |
 | `GET` | `/v2/languages` | — | LanguageTool-language list shape `[{ name, code, longCode, isVariant }]` |
-| `POST` | `/v2/check` | form-encoded `text=…&language=en-US` or JSON `{ text, language, enabledRules?, disabledRules?, enabledCategories?, disabledCategories?, enabledOnly?, level?, preferredVariants?, kotoshuGrammar? }` | `{ software, language, matches: [...], warnings: {} }` |
+| `POST` | `/v2/check` | form-encoded `text=…&language=en-US` or JSON `{ text, language, enabledRules?, disabledRules?, enabledCategories?, disabledCategories?, enabledOnly?, level?, preferredVariants?, kotoshuGrammar?, kotoshuProfile?, kotoshuRules? }` | `{ software, language, matches: [...], warnings: {} }` |
 
 Each `error` and `suggestion` mirrors the lutaml-model serialization
 (`word`, `distance`, `confidence`, `source`).
@@ -161,7 +187,8 @@ Each `error` and `suggestion` mirrors the lutaml-model serialization
 
 `POST /v1/check/batch` checks many texts in one request. `texts` holds
 strings (checked with the top-level options) or objects that override
-them per item (`language`, `format`, `model`, `grammar`, `grammar_model`).
+them per item (`language`, `format`, `model`, `grammar`, `grammar_model`,
+`profile`, `rules`).
 A failing item does not fail the batch — it carries its own `status` and
 `error` object:
 

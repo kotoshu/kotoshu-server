@@ -1,1 +1,1583 @@
-{"version":1,"entries":[{"file":"./README.md","line":92,"word":"'","count":12},{"file":"./README.md","line":267,"word":"'Authorization","count":1},{"file":"./README.md","line":170,"word":"'Content","count":1},{"file":"./README.md","line":222,"word":"'text","count":1},{"file":"./README.md","line":235,"word":"AUTH","count":2},{"file":"./README.md","line":135,"word":"BACKEND","count":1},{"file":"./README.md","line":327,"word":"CycloneDX","count":1},{"file":"./README.md","line":92,"word":"Das","count":1},{"file":"./README.md","line":341,"word":"Env","count":1},{"file":"./README.md","line":101,"word":"GECToR","count":1},{"file":"./README.md","line":303,"word":"Healthcheck","count":1},{"file":"./README.md","line":7,"word":"JSON","count":5},{"file":"./README.md","line":35,"word":"KOTOSHU","count":48},{"file":"./README.md","line":3,"word":"Kotoshu","count":6},{"file":"./README.md","line":234,"word":"Kubernetes","count":2},{"file":"./README.md","line":48,"word":"LANGS","count":11},{"file":"./README.md","line":12,"word":"LANGUAGETOOL","count":4},{"file":"./README.md","line":190,"word":"LTeX","count":1},{"file":"./README.md","line":11,"word":"LanguageTool","count":9},{"file":"./README.md","line":183,"word":"MiB","count":2},{"file":"./README.md","line":71,"word":"ONNX","count":2},{"file":"./README.md","line":361,"word":"OpenAPI","count":2},{"file":"./README.md","line":318,"word":"PREWARM","count":3},{"file":"./README.md","line":9,"word":"Pre","count":1},{"file":"./README.md","line":308,"word":"README","count":1},{"file":"./README.md","line":260,"word":"RSS","count":1},{"file":"./README.md","line":327,"word":"SBOM","count":1},{"file":"./README.md","line":10,"word":"SDKs","count":2},{"file":"./README.md","line":235,"word":"SHA","count":1},{"file":"./README.md","line":92,"word":"Standart","count":1},{"file":"./README.md","line":222,"word":"US'","count":1},{"file":"./README.md","line":252,"word":"UUID","count":1},{"file":"./README.md","line":310,"word":"airgap","count":2},{"file":"./README.md","line":302,"word":"amd","count":3},{"file":"./README.md","line":317,"word":"arg","count":3},{"file":"./README.md","line":9,"word":"auth","count":7},{"file":"./README.md","line":289,"word":"bonjour","count":1},{"file":"./README.md","line":214,"word":"buildDate","count":1},{"file":"./README.md","line":25,"word":"cd","count":1},{"file":"./README.md","line":327,"word":"cdx","count":2},{"file":"./README.md","line":330,"word":"checksummed","count":1},{"file":"./README.md","line":171,"word":"ciaoo","count":1},{"file":"./README.md","line":36,"word":"de","count":8},{"file":"./README.md","line":92,"word":"der","count":1},{"file":"./README.md","line":155,"word":"disabledCategories","count":2},{"file":"./README.md","line":155,"word":"disabledRules","count":2},{"file":"./README.md","line":155,"word":"enabledCategories","count":2},{"file":"./README.md","line":155,"word":"enabledOnly","count":2},{"file":"./README.md","line":155,"word":"enabledRules","count":2},{"file":"./README.md","line":25,"word":"exe","count":1},{"file":"./README.md","line":306,"word":"gapped","count":1},{"file":"./README.md","line":18,"word":"gemspec","count":2},{"file":"./README.md","line":3,"word":"github","count":1},{"file":"./README.md","line":171,"word":"helo","count":4},{"file":"./README.md","line":3,"word":"hostable","count":2},{"file":"./README.md","line":90,"word":"http","count":8},{"file":"./README.md","line":3,"word":"https","count":1},{"file":"./README.md","line":154,"word":"isVariant","count":2},{"file":"./README.md","line":198,"word":"issueType","count":2},{"file":"./README.md","line":92,"word":"ist","count":1},{"file":"./README.md","line":134,"word":"ja","count":1},{"file":"./README.md","line":10,"word":"js","count":1},{"file":"./README.md","line":91,"word":"json","count":8},{"file":"./README.md","line":170,"word":"json'","count":1},{"file":"./README.md","line":267,"word":"key'","count":1},{"file":"./README.md","line":1,"word":"kotoshu","count":41},{"file":"./README.md","line":155,"word":"kotoshuGrammar","count":2},{"file":"./README.md","line":107,"word":"lang","count":2},{"file":"./README.md","line":289,"word":"le","count":1},{"file":"./README.md","line":302,"word":"linux","count":3},{"file":"./README.md","line":31,"word":"localhost","count":7},{"file":"./README.md","line":154,"word":"longCode","count":2},{"file":"./README.md","line":218,"word":"lt","count":1},{"file":"./README.md","line":157,"word":"lutaml","count":1},{"file":"./README.md","line":12,"word":"md","count":5},{"file":"./README.md","line":289,"word":"monde","count":1},{"file":"./README.md","line":110,"word":"onnxruntime","count":3},{"file":"./README.md","line":13,"word":"openapi","count":4},{"file":"./README.md","line":31,"word":"pre","count":7},{"file":"./README.md","line":155,"word":"preferredVariants","count":3},{"file":"./README.md","line":214,"word":"premiumHint","count":1},{"file":"./README.md","line":313,"word":"pullPolicy","count":1},{"file":"./README.md","line":10,"word":"py","count":1},{"file":"./README.md","line":218,"word":"rb","count":1},{"file":"./README.md","line":71,"word":"rerank","count":1},{"file":"./README.md","line":69,"word":"reranked","count":1},{"file":"./README.md","line":43,"word":"reranking","count":1},{"file":"./README.md","line":134,"word":"ru","count":1},{"file":"./README.md","line":327,"word":"sbom","count":2},{"file":"./README.md","line":196,"word":"shortMessage","count":1},{"file":"./README.md","line":248,"word":"stderr","count":1},{"file":"./README.md","line":171,"word":"wrold","count":3},{"file":"./README.md","line":13,"word":"yaml","count":5},{"file":"./deploy/helm/kotoshu-server/README.md","line":21,"word":"'","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":20,"word":"'Content","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":45,"word":"AUTH","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":51,"word":"ClusterIP","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":53,"word":"Gi","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":30,"word":"IfNotPresent","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":31,"word":"KOTOSHU","count":19},{"file":"./deploy/helm/kotoshu-server/README.md","line":4,"word":"Kubernetes","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":32,"word":"LANGS","count":6},{"file":"./deploy/helm/kotoshu-server/README.md","line":180,"word":"LanguageTool","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":154,"word":"MiB","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":103,"word":"PREWARM","count":4},{"file":"./deploy/helm/kotoshu-server/README.md","line":41,"word":"Plaintext","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":90,"word":"RSS","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":92,"word":"ServiceMonitor","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":125,"word":"airgap","count":6},{"file":"./deploy/helm/kotoshu-server/README.md","line":108,"word":"amd","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":43,"word":"api","count":6},{"file":"./deploy/helm/kotoshu-server/README.md","line":41,"word":"apiKeys","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":102,"word":"arg","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":40,"word":"auth","count":15},{"file":"./deploy/helm/kotoshu-server/README.md","line":50,"word":"batchMaxItems","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":60,"word":"behaviour","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":178,"word":"cdx","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":175,"word":"checksummed","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":10,"word":"de","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":36,"word":"defaultLang","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":39,"word":"env","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":42,"word":"existingSecret","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":39,"word":"extraEnv","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":4,"word":"gapped","count":5},{"file":"./deploy/helm/kotoshu-server/README.md","line":11,"word":"grammarLangs","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":117,"word":"gz","count":5},{"file":"./deploy/helm/kotoshu-server/README.md","line":117,"word":"gzip","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":55,"word":"healthcheck","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":21,"word":"helo","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":18,"word":"http","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":86,"word":"io","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":178,"word":"json","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":20,"word":"json'","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":1,"word":"kotoshu","count":28},{"file":"./deploy/helm/kotoshu-server/README.md","line":17,"word":"kubectl","count":4},{"file":"./deploy/helm/kotoshu-server/README.md","line":108,"word":"linux","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":55,"word":"livenessProbe","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":37,"word":"logLevel","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":49,"word":"maxBodyBytes","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":32,"word":"modelLangs","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":33,"word":"modelTier","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":69,"word":"openssl","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":77,"word":"plaintext","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":31,"word":"pre","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":86,"word":"prometheus","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":44,"word":"prometheusAnnotations","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":30,"word":"pullPolicy","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":47,"word":"rateLimit","count":5},{"file":"./deploy/helm/kotoshu-server/README.md","line":55,"word":"readinessProbe","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":47,"word":"requestsPerSecond","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":45,"word":"requireAuth","count":2},{"file":"./deploy/helm/kotoshu-server/README.md","line":165,"word":"rollout","count":3},{"file":"./deploy/helm/kotoshu-server/README.md","line":178,"word":"sbom","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":43,"word":"secretKey","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":118,"word":"sha","count":4},{"file":"./deploy/helm/kotoshu-server/README.md","line":17,"word":"svc","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":39,"word":"valueFrom","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":21,"word":"wrold","count":1},{"file":"./deploy/helm/kotoshu-server/README.md","line":125,"word":"yaml","count":6},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":10,"word":"'","count":2},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":9,"word":"'Content","count":1},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":1,"word":"Namespace","count":2},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":13,"word":"emptyDir","count":1},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":1,"word":"fullname","count":2},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":14,"word":"gapped","count":1},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":10,"word":"helo","count":1},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":1,"word":"http","count":3},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":9,"word":"json'","count":1},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":1,"word":"kotoshu","count":3},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":4,"word":"kubectl","count":1},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":1,"word":"svc","count":2},{"file":"./deploy/helm/kotoshu-server/templates/NOTES.txt","line":10,"word":"wrold","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":28,"word":"KOTOSHU","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":6,"word":"Kotoshu","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":28,"word":"LANGS","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":30,"word":"ONNX","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":19,"word":"SDKs","count":5},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":7,"word":"YAML","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":31,"word":"charsmap","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":28,"word":"de","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":8,"word":"deberta","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":30,"word":"fp","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":46,"word":"gemspec's","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":20,"word":"js","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":8,"word":"kotoshu","count":6},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":30,"word":"lang","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":32,"word":"onnxruntime","count":2},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":29,"word":"pre","count":1},{"file":"./docs/GRAMMAR-NEURAL-SURFACE.md","line":20,"word":"py","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":111,"word":"'text","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":29,"word":"Behaviour","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":5,"word":"JSON","count":6},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":20,"word":"KOTOSHU","count":7},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":32,"word":"Kotoshu","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":20,"word":"LANGS","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":1,"word":"LanguageTool","count":11},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":81,"word":"LanguageTool's","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":87,"word":"MiB","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":151,"word":"README","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":35,"word":"SG","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":35,"word":"SV","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":94,"word":"Schemas","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":138,"word":"URLSearchParams","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":111,"word":"US'","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":57,"word":"UTF","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":48,"word":"apiVersion","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":148,"word":"auth","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":50,"word":"buildDate","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":138,"word":"const","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":32,"word":"de","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":32,"word":"detectedLanguage","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":26,"word":"dicts","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":37,"word":"disabledCategories","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":35,"word":"disabledRules","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":36,"word":"enabledCategories","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":34,"word":"enabledOnly","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":34,"word":"enabledRules","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":9,"word":"gapped","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":111,"word":"helo","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":110,"word":"http","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":64,"word":"ignoreForIncompleteSentence","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":66,"word":"incompleteResults","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":65,"word":"isPremium","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":17,"word":"isVariant","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":40,"word":"issueType","count":4},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":137,"word":"javascript","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":94,"word":"json","count":5},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":3,"word":"kotoshu","count":9},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":40,"word":"kotoshuGrammar","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":10,"word":"languagetool","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":110,"word":"localhost","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":17,"word":"longCode","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":7,"word":"lt","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":151,"word":"md","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":26,"word":"motherTongue","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":20,"word":"ngram","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":151,"word":"openapi","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":20,"word":"pre","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":33,"word":"preferredVariants","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":50,"word":"premiumHint","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":7,"word":"rb","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":102,"word":"rspec","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":55,"word":"shortMessage","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":65,"word":"subId","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":76,"word":"subtag","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":60,"word":"typeName","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":65,"word":"url","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":121,"word":"urlencode","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":125,"word":"urlencoded","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":118,"word":"urllib","count":5},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":127,"word":"urlopen","count":1},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":27,"word":"whitespace","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":111,"word":"wrold","count":3},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":125,"word":"www","count":2},{"file":"./docs/LANGUAGETOOL-COMPATIBILITY.md","line":151,"word":"yaml","count":1}]}
+{
+  "version": 1,
+  "entries": [
+    {
+      "file": "./README.md",
+      "line": 92,
+      "word": "'",
+      "count": 14
+    },
+    {
+      "file": "./README.md",
+      "line": 294,
+      "word": "'Authorization",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 197,
+      "word": "'Content",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 249,
+      "word": "'text",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 262,
+      "word": "AUTH",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 111,
+      "word": "AsciiDoc",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 161,
+      "word": "BACKEND",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 354,
+      "word": "CycloneDX",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 92,
+      "word": "Das",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 368,
+      "word": "Env",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 127,
+      "word": "GECToR",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 330,
+      "word": "Healthcheck",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 101,
+      "word": "IEC",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 7,
+      "word": "JSON",
+      "count": 5
+    },
+    {
+      "file": "./README.md",
+      "line": 35,
+      "word": "KOTOSHU",
+      "count": 48
+    },
+    {
+      "file": "./README.md",
+      "line": 3,
+      "word": "Kotoshu",
+      "count": 6
+    },
+    {
+      "file": "./README.md",
+      "line": 261,
+      "word": "Kubernetes",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 48,
+      "word": "LANGS",
+      "count": 11
+    },
+    {
+      "file": "./README.md",
+      "line": 12,
+      "word": "LANGUAGETOOL",
+      "count": 4
+    },
+    {
+      "file": "./README.md",
+      "line": 217,
+      "word": "LTeX",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 11,
+      "word": "LanguageTool",
+      "count": 9
+    },
+    {
+      "file": "./README.md",
+      "line": 210,
+      "word": "MiB",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 101,
+      "word": "OIML",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 71,
+      "word": "ONNX",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 388,
+      "word": "OpenAPI",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 345,
+      "word": "PREWARM",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 9,
+      "word": "Pre",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 335,
+      "word": "README",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 287,
+      "word": "RSS",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 354,
+      "word": "SBOM",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 10,
+      "word": "SDKs",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 262,
+      "word": "SHA",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 92,
+      "word": "Standart",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 249,
+      "word": "US'",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 279,
+      "word": "UUID",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 337,
+      "word": "airgap",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 329,
+      "word": "amd",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 344,
+      "word": "arg",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 9,
+      "word": "auth",
+      "count": 7
+    },
+    {
+      "file": "./README.md",
+      "line": 316,
+      "word": "bonjour",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 241,
+      "word": "buildDate",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 25,
+      "word": "cd",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 354,
+      "word": "cdx",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 357,
+      "word": "checksummed",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 198,
+      "word": "ciaoo",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 36,
+      "word": "de",
+      "count": 8
+    },
+    {
+      "file": "./README.md",
+      "line": 92,
+      "word": "der",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 181,
+      "word": "disabledCategories",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 181,
+      "word": "disabledRules",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 181,
+      "word": "enabledCategories",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 181,
+      "word": "enabledOnly",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 181,
+      "word": "enabledRules",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 25,
+      "word": "exe",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 333,
+      "word": "gapped",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 18,
+      "word": "gemspec",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 3,
+      "word": "github",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 198,
+      "word": "helo",
+      "count": 4
+    },
+    {
+      "file": "./README.md",
+      "line": 3,
+      "word": "hostable",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 90,
+      "word": "http",
+      "count": 9
+    },
+    {
+      "file": "./README.md",
+      "line": 3,
+      "word": "https",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 180,
+      "word": "isVariant",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 100,
+      "word": "iso",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 225,
+      "word": "issueType",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 92,
+      "word": "ist",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 160,
+      "word": "ja",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 10,
+      "word": "js",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 91,
+      "word": "json",
+      "count": 9
+    },
+    {
+      "file": "./README.md",
+      "line": 197,
+      "word": "json'",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 294,
+      "word": "key'",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 1,
+      "word": "kotoshu",
+      "count": 42
+    },
+    {
+      "file": "./README.md",
+      "line": 122,
+      "word": "kotoshuGrammar",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 121,
+      "word": "kotoshuProfile",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 122,
+      "word": "kotoshuRules",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 133,
+      "word": "lang",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 316,
+      "word": "le",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 329,
+      "word": "linux",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 31,
+      "word": "localhost",
+      "count": 7
+    },
+    {
+      "file": "./README.md",
+      "line": 180,
+      "word": "longCode",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 245,
+      "word": "lt",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 183,
+      "word": "lutaml",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 12,
+      "word": "md",
+      "count": 5
+    },
+    {
+      "file": "./README.md",
+      "line": 316,
+      "word": "monde",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 101,
+      "word": "oiml",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 136,
+      "word": "onnxruntime",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 13,
+      "word": "openapi",
+      "count": 4
+    },
+    {
+      "file": "./README.md",
+      "line": 31,
+      "word": "pre",
+      "count": 7
+    },
+    {
+      "file": "./README.md",
+      "line": 181,
+      "word": "preferredVariants",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 241,
+      "word": "premiumHint",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 340,
+      "word": "pullPolicy",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 10,
+      "word": "py",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 245,
+      "word": "rb",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 71,
+      "word": "rerank",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 69,
+      "word": "reranked",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 43,
+      "word": "reranking",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 160,
+      "word": "ru",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 354,
+      "word": "sbom",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 223,
+      "word": "shortMessage",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 275,
+      "word": "stderr",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 106,
+      "word": "wcag",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 198,
+      "word": "wrold",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 13,
+      "word": "yaml",
+      "count": 5
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 21,
+      "word": "'",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 20,
+      "word": "'Content",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 45,
+      "word": "AUTH",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 51,
+      "word": "ClusterIP",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 53,
+      "word": "Gi",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 30,
+      "word": "IfNotPresent",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 31,
+      "word": "KOTOSHU",
+      "count": 19
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 4,
+      "word": "Kubernetes",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 32,
+      "word": "LANGS",
+      "count": 6
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 180,
+      "word": "LanguageTool",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 154,
+      "word": "MiB",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 103,
+      "word": "PREWARM",
+      "count": 4
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 41,
+      "word": "Plaintext",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 90,
+      "word": "RSS",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 92,
+      "word": "ServiceMonitor",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 125,
+      "word": "airgap",
+      "count": 6
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 108,
+      "word": "amd",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 43,
+      "word": "api",
+      "count": 6
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 41,
+      "word": "apiKeys",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 102,
+      "word": "arg",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 40,
+      "word": "auth",
+      "count": 15
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 50,
+      "word": "batchMaxItems",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 60,
+      "word": "behaviour",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 178,
+      "word": "cdx",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 175,
+      "word": "checksummed",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 10,
+      "word": "de",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 36,
+      "word": "defaultLang",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 39,
+      "word": "env",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 42,
+      "word": "existingSecret",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 39,
+      "word": "extraEnv",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 4,
+      "word": "gapped",
+      "count": 5
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 11,
+      "word": "grammarLangs",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 117,
+      "word": "gz",
+      "count": 5
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 117,
+      "word": "gzip",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 55,
+      "word": "healthcheck",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 21,
+      "word": "helo",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 18,
+      "word": "http",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 86,
+      "word": "io",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 178,
+      "word": "json",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 20,
+      "word": "json'",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 1,
+      "word": "kotoshu",
+      "count": 28
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 17,
+      "word": "kubectl",
+      "count": 4
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 108,
+      "word": "linux",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 55,
+      "word": "livenessProbe",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 37,
+      "word": "logLevel",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 49,
+      "word": "maxBodyBytes",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 32,
+      "word": "modelLangs",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 33,
+      "word": "modelTier",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 69,
+      "word": "openssl",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 77,
+      "word": "plaintext",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 31,
+      "word": "pre",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 86,
+      "word": "prometheus",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 44,
+      "word": "prometheusAnnotations",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 30,
+      "word": "pullPolicy",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 47,
+      "word": "rateLimit",
+      "count": 5
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 55,
+      "word": "readinessProbe",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 47,
+      "word": "requestsPerSecond",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 45,
+      "word": "requireAuth",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 165,
+      "word": "rollout",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 178,
+      "word": "sbom",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 43,
+      "word": "secretKey",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 118,
+      "word": "sha",
+      "count": 4
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 17,
+      "word": "svc",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 39,
+      "word": "valueFrom",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 21,
+      "word": "wrold",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 125,
+      "word": "yaml",
+      "count": 6
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 10,
+      "word": "'",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 9,
+      "word": "'Content",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 1,
+      "word": "Namespace",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 13,
+      "word": "emptyDir",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 1,
+      "word": "fullname",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 14,
+      "word": "gapped",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 10,
+      "word": "helo",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 1,
+      "word": "http",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 9,
+      "word": "json'",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 1,
+      "word": "kotoshu",
+      "count": 3
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 4,
+      "word": "kubectl",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 1,
+      "word": "svc",
+      "count": 2
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/templates/NOTES.txt",
+      "line": 10,
+      "word": "wrold",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 28,
+      "word": "KOTOSHU",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 6,
+      "word": "Kotoshu",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 28,
+      "word": "LANGS",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 30,
+      "word": "ONNX",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 19,
+      "word": "SDKs",
+      "count": 5
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 7,
+      "word": "YAML",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 31,
+      "word": "charsmap",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 28,
+      "word": "de",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 8,
+      "word": "deberta",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 30,
+      "word": "fp",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 46,
+      "word": "gemspec's",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 20,
+      "word": "js",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 8,
+      "word": "kotoshu",
+      "count": 6
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 30,
+      "word": "lang",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 32,
+      "word": "onnxruntime",
+      "count": 2
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 29,
+      "word": "pre",
+      "count": 1
+    },
+    {
+      "file": "./docs/GRAMMAR-NEURAL-SURFACE.md",
+      "line": 20,
+      "word": "py",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 111,
+      "word": "'text",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 29,
+      "word": "Behaviour",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 5,
+      "word": "JSON",
+      "count": 6
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 20,
+      "word": "KOTOSHU",
+      "count": 7
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 32,
+      "word": "Kotoshu",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 20,
+      "word": "LANGS",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 1,
+      "word": "LanguageTool",
+      "count": 11
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 81,
+      "word": "LanguageTool's",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 87,
+      "word": "MiB",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 151,
+      "word": "README",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 35,
+      "word": "SG",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 35,
+      "word": "SV",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 94,
+      "word": "Schemas",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 138,
+      "word": "URLSearchParams",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 111,
+      "word": "US'",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 57,
+      "word": "UTF",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 48,
+      "word": "apiVersion",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 148,
+      "word": "auth",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 50,
+      "word": "buildDate",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 138,
+      "word": "const",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 32,
+      "word": "de",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 32,
+      "word": "detectedLanguage",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 26,
+      "word": "dicts",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 37,
+      "word": "disabledCategories",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 35,
+      "word": "disabledRules",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 36,
+      "word": "enabledCategories",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 34,
+      "word": "enabledOnly",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 34,
+      "word": "enabledRules",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 9,
+      "word": "gapped",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 111,
+      "word": "helo",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 110,
+      "word": "http",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 64,
+      "word": "ignoreForIncompleteSentence",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 66,
+      "word": "incompleteResults",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 65,
+      "word": "isPremium",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 17,
+      "word": "isVariant",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 40,
+      "word": "issueType",
+      "count": 4
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 137,
+      "word": "javascript",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 94,
+      "word": "json",
+      "count": 5
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 3,
+      "word": "kotoshu",
+      "count": 9
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 40,
+      "word": "kotoshuGrammar",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 10,
+      "word": "languagetool",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 110,
+      "word": "localhost",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 17,
+      "word": "longCode",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 7,
+      "word": "lt",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 151,
+      "word": "md",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 26,
+      "word": "motherTongue",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 20,
+      "word": "ngram",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 151,
+      "word": "openapi",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 20,
+      "word": "pre",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 33,
+      "word": "preferredVariants",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 50,
+      "word": "premiumHint",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 7,
+      "word": "rb",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 102,
+      "word": "rspec",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 55,
+      "word": "shortMessage",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 65,
+      "word": "subId",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 76,
+      "word": "subtag",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 60,
+      "word": "typeName",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 65,
+      "word": "url",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 121,
+      "word": "urlencode",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 125,
+      "word": "urlencoded",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 118,
+      "word": "urllib",
+      "count": 5
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 127,
+      "word": "urlopen",
+      "count": 1
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 27,
+      "word": "whitespace",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 111,
+      "word": "wrold",
+      "count": 3
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 125,
+      "word": "www",
+      "count": 2
+    },
+    {
+      "file": "./docs/LANGUAGETOOL-COMPATIBILITY.md",
+      "line": 151,
+      "word": "yaml",
+      "count": 1
+    }
+  ]
+}
