@@ -10,8 +10,10 @@ ARG KOTOSHU_PREWARM_LANGS="en"
 # 0.2-0.85 GB. Leave empty for the default image.
 ARG KOTOSHU_PREWARM_GRAMMAR_LANGS=""
 
+# build-essential compiles puma and nio4r: neither ships a precompiled
+# x86_64-linux gem, so the slim Ruby image needs a compiler for them.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git ca-certificates \
+    && apt-get install -y --no-install-recommends git ca-certificates build-essential \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /build
