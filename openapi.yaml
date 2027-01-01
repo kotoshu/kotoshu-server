@@ -378,6 +378,19 @@ components:
         grammar:
           type: boolean
           description: Add rule-based grammar findings (grammar_errors).
+        profile:
+          type: string
+          description: |
+            Rule pack to check against (plain, iso, oiml, legal; issues
+            #524/#530). Runs the rule pass (like grammar: true) and adds
+            profile and, for plain, readability. Requires a kotoshu gem
+            with the rule-pack surface; 422 on an unknown profile.
+        rules:
+          type: string
+          description: |
+            A rule pack name (same as profile) or a comma-separated list
+            of rule ids (or an array of rule ids). Selects the findings
+            in grammar_errors the same way profile does.
         grammar_model:
           type: boolean
           description: |
@@ -407,8 +420,14 @@ components:
           items: { $ref: "#/components/schemas/WordError" }
         grammar_errors:
           type: array
-          description: 'Rule-based grammar findings (grammar: true).'
+          description: 'Rule-based grammar findings (grammar: true, or a profile/rules selection).'
           items: { type: object }
+        profile:
+          type: string
+          description: 'The profile/rules selection echoed when one was given.'
+        readability:
+          type: object
+          description: 'Document and per-paragraph readability scores (plain profile; advisory heuristics).'
         grammar_corrected:
           type: string
           description: 'Corrected text from the neural grammar model (grammar_model: true).'
@@ -544,6 +563,12 @@ components:
           type: string
           description: "Comma-separated variants used with language=auto (e.g. en-US,de-DE)"
         kotoshuGrammar: { type: string, description: "true adds the rule-based grammar matches" }
+        kotoshuProfile:
+          type: string
+          description: "Rule pack for the grammar matches (plain, iso, oiml, legal); implies kotoshuGrammar"
+        kotoshuRules:
+          type: string
+          description: "A rule pack name or comma-separated rule ids; implies kotoshuGrammar"
     LanguageToolReplacement:
       type: object
       properties:

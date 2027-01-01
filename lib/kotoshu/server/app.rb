@@ -334,6 +334,57 @@ module Kotoshu
         Kotoshu.respond_to?(:grammar_correct)
       end
 
+      # Whether the installed kotoshu gem carries the rule-pack surface
+      # (Kotoshu.grammar_result / Kotoshu.rule_packs, issues #524/#530):
+      # named profiles/finding sets with rationale and advisory WCAG
+      # relations.
+      #
+      # @return [Boolean]
+      def self.rule_profiles_supported?
+        Kotoshu.respond_to?(:grammar_result) && Kotoshu.respond_to?(:rule_packs)
+      end
+
+      # Build the keyword options for a rule-pack selection from a
+      # request's profile / rules parameters. Returns nil when neither
+      # is given.
+      #
+      # @param profile [String, nil] named pack (plain, iso, oiml, legal)
+      # @param rules [String, Array<String>, nil] pack name or rule ids
+      # @return [Hash, nil]
+      def self.rule_check_options(profile, rules)
+        return nil if profile.nil? && rules.nil?
+
+        opts = {}
+        opts[:profile] = profile.to_s unless profile.nil?
+        unless rules.nil?
+          list = rules.is_a?(Array) ? rules.map(&:to_s) : rules.to_s.split(",").map(&:strip)
+          list.reject!(&:empty?)
+          opts[:rules] = list.length == 1 ? list.first : list
+        end
+        opts
+      end
+
+      # Serialize one rule finding for the HTTP payload.
+      #
+      # @param finding [Hash] Kotoshu.grammar_result finding
+      # @return [Hash]
+      def self.serialize_rule_finding(finding)
+        {
+          "rule_id" => finding[:rule_id],
+          "category" => finding[:type] || finding[:category],
+          "severity" => finding[:severity] || "warning",
+          "start_offset" => finding[:start_offset],
+          "end_offset" => finding[:end_offset],
+          "line" => finding[:line],
+          "column" => finding[:column],
+          "target_word" => finding[:target_word],
+          "message" => finding[:message],
+          "suggestions" => finding[:suggestions],
+          "rationale" => finding[:rationale],
+          "wcag" => finding[:wcag]
+        }.compact
+      end
+
       # Whether a neural grammar model is present in the gem cache for
       # a language (cache-only lookup; false on gems without the neural
       # grammar surface).
@@ -732,10 +783,10 @@ module Kotoshu
         end
 
         env["kotoshu.batch_items"] = texts.length
-        defaults = %w[language format model grammar grammar_model].each_with_object({}) do |key, acc|
+        defaults = %w[language format model grammar grammar_model profile rules].each_with_object({}) do |key, acc|
           acc[key] = body[key] if body.key?(key)
         end
-        allowed = %w[text language format model grammar grammar_model]
+        allowed = %w[text language format model grammar grammar_model profile rules]
         results = texts.each_with_index.map do |item, index|
           batch_item_result(item, index, defaults, allowed)
         end
@@ -803,8 +854,30 @@ module Kotoshu
         result = with_resource(language) { |checker| checker.check(text) }
         matches = lt_spelling_matches(text, result.errors || [])
 
-        if truthy?(params["kotoshuGrammar"]) && Kotoshu.respond_to?(:grammar_check)
-          matches.concat(lt_grammar_matches(text, language))
+        profile = params["kotoshuProfile"] || params["profile"]
+        rules = params["kotoshuRules"] || params["rules"]
+        rule_opts = self.class.rule_check_options(profile, rules)
+        if (truthy?(params["kotoshuGrammar"]) || rule_opts) && Kotoshu.respond_to?(:grammar_check)
+          if rule_opts
+            unless self.class.rule_profiles_supported?
+              halt 422, { "Content-Type" => "application/json" },
+                   {
+                     error: "rule_profiles_not_available",
+                     message: "rule profiles are not available in this kotoshu gem",
+                     hint: "upgrade the kotoshu gem to a release with Kotoshu.grammar_result"
+                   }.to_json
+            end
+            begin
+              rule_result = Kotoshu.grammar_result(text, language: language,
+                                                         format: :auto, **rule_opts)
+              matches.concat(lt_grammar_matches(text, language, rule_result[:findings]))
+            rescue Kotoshu::Grammar::UnknownProfileError, Kotoshu::Grammar::UnknownRuleError => e
+              halt 422, { "Content-Type" => "application/json" },
+                   { error: "unknown_rule_profile", message: e.message }.to_json
+            end
+          else
+            matches.concat(lt_grammar_matches(text, language))
+          end
         end
         matches = lt_filter_matches(matches, params)
         matches.sort_by! { |m| [m["offset"].to_i, m["length"].to_i] }
@@ -998,11 +1071,37 @@ module Kotoshu
           want = want_model ? %i[spelling model] : %i[spelling]
           # Grammar checks are rule-only and bundled with the gem — no
           # setup step. Soft-gated: kotoshu >= the grammar release; on
-          # older gems the flag is simply ignored.
-          grammar_errors =
-            if body["grammar"] && Kotoshu.respond_to?(:grammar_check)
-              Kotoshu.grammar_check(text, language: language)
+          # older gems the flag is simply ignored. A named rule pack
+          # (profile / rules, issues #524/#530) selects the tier; gems
+          # without the rule-pack surface answer 422 rather than
+          # silently degrading.
+          profile = body["profile"]
+          rules = body["rules"]
+          rule_opts = self.class.rule_check_options(profile, rules)
+          want_grammar = body["grammar"] || !rule_opts.nil?
+          grammar_errors = nil
+          readability = nil
+          if want_grammar && Kotoshu.respond_to?(:grammar_check)
+            if rule_opts
+              unless self.class.rule_profiles_supported?
+                raise ApiError.new(422, {
+                                     error: "rule_profiles_not_available",
+                                     message: "rule profiles are not available in this kotoshu gem",
+                                     hint: "upgrade the kotoshu gem to a release with Kotoshu.grammar_result"
+                                   })
+              end
+              begin
+                rule_result = Kotoshu.grammar_result(text, language: language,
+                                                           format: :auto, **rule_opts)
+                grammar_errors = rule_result[:findings]
+                readability = rule_result[:readability]
+              rescue Kotoshu::Grammar::UnknownProfileError, Kotoshu::Grammar::UnknownRuleError => e
+                raise ApiError.new(422, { error: "unknown_rule_profile", message: e.message })
+              end
+            else
+              grammar_errors = Kotoshu.grammar_check(text, language: language)
             end
+          end
           # Neural grammar correction (issue #499): on by default when a
           # grammar model is present for the language, or explicitly
           # requested with "grammar_model": true. The model is read from
@@ -1061,14 +1160,12 @@ module Kotoshu
             end
           if grammar_errors
             payload = payload.merge("grammar_errors" => grammar_errors.map do |e|
-              {
-                "rule_id" => e[:rule_id],
-                "start_offset" => e[:start_offset],
-                "end_offset" => e[:end_offset],
-                "message" => e[:message],
-                "suggestions" => e[:suggestions]
-              }
+              self.class.serialize_rule_finding(e)
             end)
+          end
+          if rule_opts
+            payload = payload.merge("profile" => profile || rules.to_s)
+            payload = payload.merge("readability" => readability) if readability
           end
           if grammar_result
             payload = payload.merge(
@@ -1487,9 +1584,10 @@ module Kotoshu
           end
         end
 
-        def lt_grammar_matches(text, language)
-          return [] unless Kotoshu.respond_to?(:grammar_check)
-          Kotoshu.grammar_check(text, language: language).map do |e|
+        def lt_grammar_matches(text, language, findings = nil)
+          return [] unless findings || Kotoshu.respond_to?(:grammar_check)
+          list = findings || Kotoshu.grammar_check(text, language: language)
+          list.map do |e|
             start_ch = (e[:start_offset] || 0).to_i
             end_ch = (e[:end_offset] || start_ch).to_i
             end_ch = start_ch if end_ch < start_ch
