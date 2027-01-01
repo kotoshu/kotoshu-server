@@ -213,7 +213,9 @@ docker run --rm -p 9292:9292 \
   kotoshu-server
 ```
 
-Healthcheck probes `/v1/health` every 30s.
+The image targets `linux/amd64`; on an arm64 host build it with
+`docker build --platform linux/amd64 -t kotoshu-server .`. Healthcheck
+probes `/v1/health` every 30s.
 
 ### Kubernetes (Helm) and air-gapped installs
 
