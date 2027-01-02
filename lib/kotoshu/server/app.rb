@@ -51,6 +51,7 @@ module Kotoshu
         ["POST", "/v1/check/batch"] => "/v1/check/batch",
         ["POST", "/v1/suggest"] => "/v1/suggest",
         ["POST", "/v1/detect"] => "/v1/detect",
+        ["POST", "/v1/postcorrect"] => "/v1/postcorrect",
         ["GET", "/v2/languages"] => "/v2/languages",
         ["POST", "/v2/check"] => "/v2/check"
       }.freeze
@@ -76,9 +77,9 @@ module Kotoshu
       end
 
       # Semantic models (tiers, registry, confidence cascade) ship in
-      # kotoshu 0.7.0. The gemspec keeps its `kotoshu ~> 0.6`
-      # constraint (dependency floors are the owner's call), so the
-      # server validates the *installed* gem at boot instead.
+      # kotoshu 0.7.0. Dependency floors are the owner's call; the
+      # server validates the *installed* gem at boot and per request
+      # so an older install keeps its documented fallback.
       MODEL_MIN_KOTOSHU = Gem::Version.new("0.7.0")
 
       # Native language identification (plan 106) ships in kotoshu
@@ -332,6 +333,21 @@ module Kotoshu
       # @return [Boolean]
       def self.neural_grammar_supported?
         Kotoshu.respond_to?(:grammar_correct)
+      end
+
+      # Post-correction for ASR transcripts and OCR text (issue #529)
+      # ships in kotoshu 1.0.25 as Kotoshu.postcorrect. The gemspec
+      # floors kotoshu at that release; the installed gem is still
+      # checked per request so a server running against an older gem
+      # answers 422 instead of a NoMethodError.
+      POSTCORRECT_MIN_KOTOSHU = Gem::Version.new("1.0.25")
+
+      # Whether the installed kotoshu gem carries the post-correction
+      # surface (Kotoshu.postcorrect).
+      #
+      # @return [Boolean]
+      def self.postcorrect_supported?
+        Kotoshu.respond_to?(:postcorrect)
       end
 
       # Whether the installed kotoshu gem carries the rule-pack surface
@@ -725,7 +741,7 @@ module Kotoshu
           version: VERSION,
           kotoshu_version: Kotoshu::VERSION,
           docs: "/v1/health, /v1/version, /v1/languages, /v1/check, /v1/check/batch, " \
-                "/v1/suggest, /v1/detect, /v2/check, /v2/languages, /metrics"
+                "/v1/suggest, /v1/detect, /v1/postcorrect, /v2/check, /v2/languages, /metrics"
         }.to_json
       end
 
@@ -823,6 +839,20 @@ module Kotoshu
         language, confidence, engine = self.class.detect_language_with_engine(text)
         content_type :json
         { language: language, confidence: confidence, engine: engine }.to_json
+      end
+
+      # Post-correction for ASR transcripts and OCR text (issue #529):
+      # script-aware tokenisation, the original OCR confusion table,
+      # cross-script look-alikes, dictionary-gated diacritic restoration,
+      # the dictionary edit sweep and dictionary-gated joins/splits.
+      # Only non-word tokens are changed: real-word corrections are
+      # disabled and no punctuation is restored (the result carries the
+      # gem's limits list). The response is the same JSON shape as
+      # `kotoshu postcorrect --format json`.
+      post "/v1/postcorrect" do
+        body = parse_json_body(read_request_body)
+        content_type :json
+        run_postcorrect(body).to_json
       end
 
       # ---- LanguageTool-compatible surface (issue #496, #533) ----
@@ -1240,6 +1270,128 @@ module Kotoshu
           bundle = Kotoshu::ResourceManager.resolve(language: language, want: want)
           checker = Kotoshu::Spellchecker.new(resource_bundle: bundle)
           yield checker, bundle
+        end
+
+        # ---- Post-correction (/v1/postcorrect, issue #529) ----
+
+        # Run one post-correction request and return the JSON payload.
+        # The shape matches `kotoshu postcorrect --format json`.
+        #
+        # @param body [Hash] { "text", "language"?, "source", "vocabulary"? }
+        # @return [Hash] the post-correct result payload
+        def run_postcorrect(body)
+          unless body.is_a?(Hash)
+            raise ApiError.new(400, {
+                                 error: "invalid_request",
+                                 message: "request body must be a JSON object"
+                               })
+          end
+
+          text = body["text"]
+          raise ApiError.new(400, { error: "invalid_request", message: "missing 'text'" }) unless text.is_a?(String)
+
+          source = body["source"]
+          source = source.strip.downcase if source.is_a?(String)
+          unless %w[asr ocr].include?(source)
+            raise ApiError.new(400, {
+                                 error: "invalid_request",
+                                 message: "'source' must be 'asr' or 'ocr'"
+                               })
+          end
+
+          language = body["language"] || ENV.fetch("KOTOSHU_SERVER_DEFAULT_LANG", "en")
+          unless language.is_a?(String) && !language.strip.empty?
+            raise ApiError.new(400, {
+                                 error: "invalid_request",
+                                 message: "'language' must be a non-empty string"
+                               })
+          end
+
+          vocabulary = postcorrect_vocabulary(body["vocabulary"])
+          unless self.class.postcorrect_supported?
+            raise ApiError.new(422, {
+                                 error: "postcorrect_not_available",
+                                 message: "post-correction is not available in this kotoshu gem",
+                                 hint: "upgrade the kotoshu gem to 1.0.25 or later (Kotoshu.postcorrect)"
+                               })
+          end
+
+          result = with_resource(language) do |checker, _bundle|
+            Kotoshu.postcorrect(
+              text, source: source, language: language,
+                    dictionary: checker.dictionary, vocabulary: vocabulary
+            )
+          end
+          serialize_postcorrect(result)
+        end
+
+        # Normalize the optional "vocabulary" field: a list of protected
+        # terms (strings). The CLI option takes a file path; over HTTP the
+        # terms are sent inline, so a bare string is treated as one term.
+        #
+        # @param value [Array<String>, String, nil]
+        # @return [Array<String>]
+        def postcorrect_vocabulary(value)
+          return [] if value.nil?
+
+          terms = case value
+                  when Array then value
+                  when String then [value]
+                  else
+                    raise ApiError.new(400, {
+                                         error: "invalid_request",
+                                         message: "'vocabulary' must be an array of strings"
+                                       })
+                  end
+          unless terms.all? { |term| term.is_a?(String) }
+            raise ApiError.new(400, {
+                                 error: "invalid_request",
+                                 message: "'vocabulary' must be an array of strings"
+                               })
+          end
+          terms.map(&:strip).reject(&:empty?)
+        end
+
+        # Serialize a Kotoshu::Postcorrect::Result in the CLI JSON shape.
+        #
+        # @param result [Kotoshu::Postcorrect::Result]
+        # @return [Hash]
+        def serialize_postcorrect(result)
+          {
+            "source" => result.source.to_s,
+            "language" => result.language,
+            "input" => result.text,
+            "corrected" => result.corrected,
+            "changed" => result.changed?,
+            "editCount" => result.edits.length,
+            "tokenCount" => result.token_count,
+            "realWordCorrections" => result.real_word_corrections,
+            "limits" => result.limits,
+            "edits" => result.edits.map { |edit| serialize_postcorrect_edit(edit) }
+          }
+        end
+
+        # Serialize one per-token edit with its character and byte offsets,
+        # 1-based line/column, heuristic confidence and alternatives.
+        #
+        # @param edit [Kotoshu::Postcorrect::Edit]
+        # @return [Hash]
+        def serialize_postcorrect_edit(edit)
+          {
+            "start" => edit.char_start,
+            "end" => edit.char_end,
+            "byteStart" => edit.byte_start,
+            "byteEnd" => edit.byte_end,
+            "line" => edit.line,
+            "column" => edit.column,
+            "before" => edit.before,
+            "after" => edit.after,
+            "kind" => edit.kind.to_s,
+            "rule" => edit.rule,
+            "confidence" => edit.confidence,
+            "distance" => edit.distance,
+            "alternatives" => edit.alternatives
+          }
         end
 
         # Resolve the effective "model" flag for /v1/check: an explicit

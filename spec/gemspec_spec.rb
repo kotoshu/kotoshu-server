@@ -15,4 +15,13 @@ RSpec.describe "kotoshu-server gemspec" do
     expect(dependency).not_to be_nil
     expect(dependency.requirement).to be_satisfied_by(Gem::Version.new(Kotoshu::VERSION))
   end
+
+  # POST /v1/postcorrect calls Kotoshu.postcorrect, which shipped in
+  # kotoshu 1.0.25 (issue #529).
+  it "floors kotoshu at 1.0.25 for Kotoshu.postcorrect" do
+    dependency = spec.dependencies.find { |d| d.name == "kotoshu" }
+
+    expect(dependency.requirement).to be_satisfied_by(Gem::Version.new("1.0.25"))
+    expect(dependency.requirement).not_to be_satisfied_by(Gem::Version.new("1.0.24"))
+  end
 end

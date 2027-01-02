@@ -64,6 +64,10 @@ RSpec.describe "kotoshu-server optional API-key auth" do
       post "/v1/check/batch", JSON.generate({ texts: ["helo"] }), { "CONTENT_TYPE" => "application/json" }
       expect(last_response.status).to eq(401)
 
+      post "/v1/postcorrect", JSON.generate({ text: "helo", source: "asr", language: "en" }),
+           { "CONTENT_TYPE" => "application/json" }
+      expect(last_response.status).to eq(401)
+
       post "/v2/check", { text: "helo", language: "en-US" }
       expect(last_response.status).to eq(401)
 
