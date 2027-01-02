@@ -402,10 +402,10 @@ tarball (`image.pullPolicy=Never`):
 
 ```bash
 docker build \
-  --build-arg KOTOSHU_SERVER_VERSION=1.2.5 \
+  --build-arg KOTOSHU_SERVER_VERSION=1.2.6 \
   --build-arg KOTOSHU_PREWARM_LANGS="en de" \
   --build-arg KOTOSHU_PREWARM_GRAMMAR_LANGS="en" \
-  -t kotoshu-server:1.2.5 .
+  -t kotoshu-server:1.2.6 .
 ```
 
 `KOTOSHU_PREWARM_GRAMMAR_LANGS` is optional (0.2–0.85 GB per model). The
@@ -422,7 +422,9 @@ with `grammar_model: true` returned `grammar_corrected` and `grammar_edits`,
 kotoshu-server 1.2.5 adds `POST /v1/check/batch`, API-key auth, token-bucket
 rate limits, request-size limits, structured request logs, `GET /metrics` and
 the `/v2/check` rule/category filters and `preferredVariants`; Helm chart
-0.2.0 adds the matching values and `values-airgap.yaml`.
+0.2.0 adds the matching values and `values-airgap.yaml`. kotoshu-server 1.2.6
+adds `POST /v1/postcorrect` for ASR transcripts and OCR text (kotoshu >= 1.0.25)
+and the chart appVersion is 1.2.6.
 
 ## Configuration
 

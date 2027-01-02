@@ -29,7 +29,7 @@
       "file": "./README.md",
       "line": 8,
       "word": "ASR",
-      "count": 3
+      "count": 4
     },
     {
       "file": "./README.md",
@@ -63,7 +63,7 @@
     },
     {
       "file": "./README.md",
-      "line": 429,
+      "line": 431,
       "word": "Env",
       "count": 1
     },
@@ -153,7 +153,7 @@
     },
     {
       "file": "./README.md",
-      "line": 449,
+      "line": 451,
       "word": "OpenAPI",
       "count": 2
     },
@@ -234,6 +234,12 @@
       "line": 390,
       "word": "amd",
       "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 427,
+      "word": "appVersion",
+      "count": 1
     },
     {
       "file": "./README.md",
@@ -461,7 +467,7 @@
       "file": "./README.md",
       "line": 1,
       "word": "kotoshu",
-      "count": 44
+      "count": 46
     },
     {
       "file": "./README.md",
@@ -563,7 +569,7 @@
       "file": "./README.md",
       "line": 170,
       "word": "postcorrect",
-      "count": 7
+      "count": 8
     },
     {
       "file": "./README.md",
@@ -995,6 +1001,12 @@
       "file": "./deploy/helm/kotoshu-server/README.md",
       "line": 77,
       "word": "plaintext",
+      "count": 1
+    },
+    {
+      "file": "./deploy/helm/kotoshu-server/README.md",
+      "line": 183,
+      "word": "postcorrect",
       "count": 1
     },
     {
