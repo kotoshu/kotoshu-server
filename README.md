@@ -5,8 +5,9 @@ Self-hostable HTTP API wrapping the [Kotoshu](https://github.com/kotoshu/kotoshu
 ## Status
 
 Self-hostable JSON API over Rack/Sinatra + Puma: check (single and
-batch), suggest, detect, languages, Prometheus metrics, optional API-key
-auth and token-bucket rate limits. Pre-warms languages on boot. Designed
+batch), suggest, detect, post-correct (ASR transcripts and OCR text),
+languages, Prometheus metrics, optional API-key auth and token-bucket
+rate limits. Pre-warms languages on boot. Designed
 as the deployment surface for non-Ruby SDKs (`kotoshu-py`, `kotoshu-js`,
 `kotoshu-go`). The endpoints and the LanguageTool-compatible surface are
 in [`docs/LANGUAGETOOL-COMPATIBILITY.md`](docs/LANGUAGETOOL-COMPATIBILITY.md)
@@ -164,6 +165,60 @@ field:
 Set `KOTOSHU_DETECT=heuristic` to pin the heuristic regardless of
 the installed gem — the 0.1.1 behavior, byte for byte.
 
+## Post-correction for ASR and OCR
+
+`POST /v1/postcorrect` post-corrects an ASR transcript or OCR text with
+the language dictionary: script-aware tokenisation, the original OCR
+confusion table and cross-script look-alike table, dictionary-gated
+diacritic restoration (fr, de, es, vi, tr, pl), the dictionary edit
+sweep, and dictionary-gated joins and splits. `source` is required:
+`asr` treats whitespace-delimited text; `ocr` treats line/region-delimited
+text and enables the OCR confusion table (`rn`/`m`, `0`/`o`, `1`/`l`/`i`,
+`5`/`s`, `8`/`b`, ...). `vocabulary` lists protected terms that are
+never corrected; over HTTP the terms are sent inline (a bare string is
+one term), not as a file path.
+
+Only tokens that are not dictionary words are changed: real-word
+corrections are disabled (no calibrated contextual layer ships), there
+is no punctuation restoration, apostrophe tokens are left unchanged, and
+join/split are dictionary-gated. Every response carries a `limits` list
+stating these boundaries, and `realWordCorrections` is always `false`.
+
+The response is the same JSON shape as `kotoshu postcorrect --format json`:
+`source`, `language`, `input`, `corrected`, `changed`, `editCount`,
+`tokenCount`, `realWordCorrections`, `limits`, and `edits` with character
+and UTF-8 byte offsets, 1-based `line`/`column`, `before`, `after`,
+`kind` (`ocr_confusion`, `homoglyph`, `diacritic`, `edit_sweep`, `merge`,
+`split`), `rule`, heuristic `confidence`, `distance` and up to three
+`alternatives`.
+
+```bash
+curl -X POST http://localhost:9292/v1/postcorrect \
+  -H "Content-Type: application/json" \
+  -d '{"text": "he11o wrold", "source": "ocr", "language": "en"}'
+```
+
+```json
+{"source":"ocr","language":"en","input":"he11o wrold","corrected":"hello world",
+"changed":true,"editCount":2,"tokenCount":2,"realWordCorrections":false,
+"limits":["real-word corrections are disabled: ...","no punctuation restoration",
+"tokens containing an apostrophe are left unchanged",
+"a join requires a single-space gap and a dictionary word; a split requires two dictionary words"],
+"edits":[{"start":0,"end":5,"byteStart":0,"byteEnd":5,"line":1,"column":1,
+"before":"he11o","after":"hello","kind":"ocr_confusion","rule":"ocr:1->l+ocr:1->l",
+"confidence":0.6052,"distance":2,"alternatives":[{"text":"hello","confidence":0.6052}]},
+{"start":6,"end":11,"byteStart":6,"byteEnd":11,"line":1,"column":7,
+"before":"wrold","after":"world","kind":"edit_sweep","rule":"edit_sweep:symspell",
+"confidence":0.6667,"distance":1,"alternatives":[{"text":"world","confidence":0.6667}]}]}
+```
+
+`language` defaults to `KOTOSHU_SERVER_DEFAULT_LANG` (`en`). Missing or
+non-string `text`, a `source` other than `asr`/`ocr`, or a non-string
+`vocabulary`/`language` answers 400 `invalid_request`. An unset-up
+language answers 422 `resource_not_setup` with a hint; a kotoshu gem
+older than 1.0.25 (no `Kotoshu.postcorrect`) answers 422
+`postcorrect_not_available`.
+
 ## Endpoints
 
 | Method | Path | Body | Returns |
@@ -176,6 +231,7 @@ the installed gem — the 0.1.1 behavior, byte for byte.
 | `POST` | `/v1/check/batch` | `{ texts: [ string \| { text, language?, format?, model?, grammar?, grammar_model?, profile?, rules? } ], language?, format?, model?, grammar?, grammar_model?, profile?, rules? }` | `{ results: [{ index, status, result \| error }], count, failed }` |
 | `POST` | `/v1/suggest` | `{ word, language?, max? }` | `{ word, suggestions: [...] }` |
 | `POST` | `/v1/detect` | `{ text }` | `{ language, confidence, engine }` |
+| `POST` | `/v1/postcorrect` | `{ text, source: "asr" \| "ocr", language?, vocabulary? }` | `{ source, language, input, corrected, changed, editCount, tokenCount, realWordCorrections, limits, edits: [...] }` |
 | `GET` | `/metrics` | — | Prometheus text exposition 0.0.4 |
 | `GET` | `/v2/languages` | — | LanguageTool-language list shape `[{ name, code, longCode, isVariant }]` |
 | `POST` | `/v2/check` | form-encoded `text=…&language=en-US` or JSON `{ text, language, enabledRules?, disabledRules?, enabledCategories?, disabledCategories?, enabledOnly?, level?, preferredVariants?, kotoshuGrammar?, kotoshuProfile?, kotoshuRules? }` | `{ software, language, matches: [...], warnings: {} }` |
@@ -314,6 +370,11 @@ curl -X POST http://localhost:9292/v1/suggest \
 curl -X POST http://localhost:9292/v1/detect \
   -H "Content-Type: application/json" \
   -d '{"text":"bonjour le monde"}'
+
+# Post-correct OCR text
+curl -X POST http://localhost:9292/v1/postcorrect \
+  -H "Content-Type: application/json" \
+  -d '{"text":"he11o wrold","source":"ocr","language":"en"}'
 ```
 
 ## Docker

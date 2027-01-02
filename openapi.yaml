@@ -212,6 +212,48 @@ paths:
       security:
         - bearerAuth: []
         - apiKeyHeader: []
+  /v1/postcorrect:
+    post:
+      summary: Post-correct ASR transcripts or OCR text
+      description: |
+        Applies script-aware tokenisation, the original OCR confusion table
+        and cross-script look-alike table, dictionary-gated diacritic
+        restoration (fr, de, es, vi, tr, pl), the dictionary edit sweep and
+        dictionary-gated joins/splits. Only tokens that are not dictionary
+        words are changed: real-word corrections are disabled (no
+        calibrated contextual layer) and no punctuation is restored; the
+        response carries the gem's limits list. `source` is required: `asr`
+        treats whitespace-delimited text, `ocr` line/region-delimited text
+        with the OCR confusion table. `vocabulary` lists protected terms
+        that are never corrected. The response is the same JSON shape as
+        `kotoshu postcorrect --format json`. Requires kotoshu >= 1.0.25; an
+        older gem answers 422 `postcorrect_not_available`.
+      security:
+        - bearerAuth: []
+        - apiKeyHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PostcorrectRequest"
+      responses:
+        "200":
+          description: Post-correction result with per-token edits
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PostcorrectResult"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "413":
+          $ref: "#/components/responses/PayloadTooLarge"
+        "422":
+          $ref: "#/components/responses/ResourceNotSetup"
+        "429":
+          $ref: "#/components/responses/RateLimited"
   /v2/languages:
     get:
       summary: LanguageTool-compatible language list
@@ -478,6 +520,77 @@ components:
             Which engine served the detection: the 176-language lid-176
             model (kotoshu >= 0.10.0 with the native extension and the
             model set up) or the 7-language heuristic.
+    PostcorrectRequest:
+      type: object
+      required: [text, source]
+      properties:
+        text: { type: string }
+        language: { type: string, default: en }
+        source:
+          type: string
+          enum: [asr, ocr]
+          description: Input source; required.
+        vocabulary:
+          oneOf:
+            - type: array
+              items: { type: string }
+            - type: string
+          description: |
+            Protected terms that are never corrected. A bare string is
+            treated as one term (over HTTP the terms are inline, not a
+            file path as in the CLI).
+    PostcorrectResult:
+      type: object
+      required: [source, language, input, corrected, changed, editCount,
+                 tokenCount, realWordCorrections, limits, edits]
+      properties:
+        source: { type: string, enum: [asr, ocr] }
+        language: { type: string }
+        input: { type: string }
+        corrected: { type: string }
+        changed: { type: boolean }
+        editCount: { type: integer }
+        tokenCount: { type: integer }
+        realWordCorrections:
+          type: boolean
+          description: Always false; real-word corrections are disabled.
+        limits:
+          type: array
+          description: Plain-language boundaries attached to every result.
+          items: { type: string }
+        edits:
+          type: array
+          items: { $ref: "#/components/schemas/PostcorrectEdit" }
+    PostcorrectEdit:
+      type: object
+      required: [start, end, byteStart, byteEnd, line, column, before, after,
+                 kind, rule, confidence, distance, alternatives]
+      properties:
+        start: { type: integer, description: Character start offset (range is start..end, end-exclusive) }
+        end: { type: integer }
+        byteStart: { type: integer, description: UTF-8 byte start offset }
+        byteEnd: { type: integer }
+        line: { type: integer, description: 1-based line }
+        column: { type: integer, description: 1-based column }
+        before: { type: string }
+        after: { type: string }
+        kind:
+          type: string
+          enum: [ocr_confusion, homoglyph, diacritic, edit_sweep, merge, split]
+        rule: { type: string }
+        confidence:
+          type: number
+          format: float
+          description: Heuristic ranking score in [0, 1], not a calibrated probability.
+        distance: { type: integer }
+        alternatives:
+          type: array
+          items: { $ref: "#/components/schemas/PostcorrectAlternative" }
+    PostcorrectAlternative:
+      type: object
+      properties:
+        text: { type: string }
+        confidence: { type: number, format: float }
     Error:
       type: object
       properties:

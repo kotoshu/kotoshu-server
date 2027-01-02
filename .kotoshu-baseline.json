@@ -3,79 +3,85 @@
   "entries": [
     {
       "file": "./README.md",
-      "line": 92,
+      "line": 93,
       "word": "'",
-      "count": 14
+      "count": 18
     },
     {
       "file": "./README.md",
-      "line": 294,
+      "line": 350,
       "word": "'Authorization",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 197,
+      "line": 253,
       "word": "'Content",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 249,
+      "line": 305,
       "word": "'text",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 262,
+      "line": 8,
+      "word": "ASR",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 318,
       "word": "AUTH",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 111,
+      "line": 112,
       "word": "AsciiDoc",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 161,
+      "line": 162,
       "word": "BACKEND",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 354,
+      "line": 415,
       "word": "CycloneDX",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 92,
+      "line": 93,
       "word": "Das",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 368,
+      "line": 429,
       "word": "Env",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 127,
+      "line": 128,
       "word": "GECToR",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 330,
+      "line": 391,
       "word": "Healthcheck",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 101,
+      "line": 102,
       "word": "IEC",
       "count": 1
     },
@@ -83,150 +89,162 @@
       "file": "./README.md",
       "line": 7,
       "word": "JSON",
-      "count": 5
+      "count": 6
     },
     {
       "file": "./README.md",
-      "line": 35,
+      "line": 36,
       "word": "KOTOSHU",
-      "count": 48
+      "count": 49
     },
     {
       "file": "./README.md",
       "line": 3,
       "word": "Kotoshu",
-      "count": 6
+      "count": 7
     },
     {
       "file": "./README.md",
-      "line": 261,
+      "line": 317,
       "word": "Kubernetes",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 48,
+      "line": 49,
       "word": "LANGS",
       "count": 11
     },
     {
       "file": "./README.md",
-      "line": 12,
+      "line": 13,
       "word": "LANGUAGETOOL",
       "count": 4
     },
     {
       "file": "./README.md",
-      "line": 217,
+      "line": 273,
       "word": "LTeX",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 11,
+      "line": 12,
       "word": "LanguageTool",
       "count": 9
     },
     {
       "file": "./README.md",
-      "line": 210,
+      "line": 266,
       "word": "MiB",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 101,
+      "line": 102,
       "word": "OIML",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 71,
+      "line": 72,
       "word": "ONNX",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 388,
+      "line": 449,
       "word": "OpenAPI",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 345,
+      "line": 406,
       "word": "PREWARM",
       "count": 3
     },
     {
       "file": "./README.md",
-      "line": 9,
+      "line": 10,
       "word": "Pre",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 335,
+      "line": 396,
       "word": "README",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 287,
+      "line": 343,
       "word": "RSS",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 354,
+      "line": 415,
       "word": "SBOM",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 10,
+      "line": 11,
       "word": "SDKs",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 262,
+      "line": 318,
       "word": "SHA",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 92,
+      "line": 93,
       "word": "Standart",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 249,
+      "line": 305,
       "word": "US'",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 279,
+      "line": 190,
+      "word": "UTF",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 335,
       "word": "UUID",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 337,
+      "line": 398,
       "word": "airgap",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 329,
+      "line": 390,
       "word": "amd",
       "count": 3
     },
     {
       "file": "./README.md",
-      "line": 344,
+      "line": 405,
       "word": "arg",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 175,
+      "word": "asr",
       "count": 3
     },
     {
@@ -237,97 +255,115 @@
     },
     {
       "file": "./README.md",
-      "line": 316,
+      "line": 372,
       "word": "bonjour",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 241,
+      "line": 297,
       "word": "buildDate",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 25,
+      "line": 207,
+      "word": "byteEnd",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 207,
+      "word": "byteStart",
+      "count": 2
+    },
+    {
+      "file": "./README.md",
+      "line": 26,
       "word": "cd",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 354,
+      "line": 415,
       "word": "cdx",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 357,
+      "line": 418,
       "word": "checksummed",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 198,
+      "line": 254,
       "word": "ciaoo",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 36,
+      "line": 37,
       "word": "de",
-      "count": 8
+      "count": 9
     },
     {
       "file": "./README.md",
-      "line": 92,
+      "line": 93,
       "word": "der",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 181,
+      "line": 237,
       "word": "disabledCategories",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 181,
+      "line": 237,
       "word": "disabledRules",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 181,
+      "line": 188,
+      "word": "editCount",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 237,
       "word": "enabledCategories",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 181,
+      "line": 237,
       "word": "enabledOnly",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 181,
+      "line": 237,
       "word": "enabledRules",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 25,
+      "line": 26,
       "word": "exe",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 333,
+      "line": 394,
       "word": "gapped",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 18,
+      "line": 19,
       "word": "gemspec",
       "count": 2
     },
@@ -339,9 +375,15 @@
     },
     {
       "file": "./README.md",
-      "line": 198,
+      "line": 254,
       "word": "helo",
       "count": 4
+    },
+    {
+      "file": "./README.md",
+      "line": 191,
+      "word": "homoglyph",
+      "count": 1
     },
     {
       "file": "./README.md",
@@ -351,9 +393,9 @@
     },
     {
       "file": "./README.md",
-      "line": 90,
+      "line": 91,
       "word": "http",
-      "count": 9
+      "count": 11
     },
     {
       "file": "./README.md",
@@ -363,55 +405,55 @@
     },
     {
       "file": "./README.md",
-      "line": 180,
+      "line": 236,
       "word": "isVariant",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 100,
+      "line": 101,
       "word": "iso",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 225,
+      "line": 281,
       "word": "issueType",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 92,
+      "line": 93,
       "word": "ist",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 160,
+      "line": 161,
       "word": "ja",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 10,
+      "line": 11,
       "word": "js",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 91,
+      "line": 92,
       "word": "json",
-      "count": 9
+      "count": 13
     },
     {
       "file": "./README.md",
-      "line": 197,
+      "line": 253,
       "word": "json'",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 294,
+      "line": 350,
       "word": "key'",
       "count": 1
     },
@@ -419,191 +461,239 @@
       "file": "./README.md",
       "line": 1,
       "word": "kotoshu",
-      "count": 42
+      "count": 44
     },
     {
       "file": "./README.md",
-      "line": 122,
+      "line": 123,
       "word": "kotoshuGrammar",
       "count": 3
     },
     {
       "file": "./README.md",
-      "line": 121,
+      "line": 122,
       "word": "kotoshuProfile",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 122,
+      "line": 123,
       "word": "kotoshuRules",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 133,
+      "line": 134,
       "word": "lang",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 316,
+      "line": 372,
       "word": "le",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 329,
+      "line": 390,
       "word": "linux",
       "count": 3
     },
     {
       "file": "./README.md",
-      "line": 31,
+      "line": 32,
       "word": "localhost",
-      "count": 7
+      "count": 9
     },
     {
       "file": "./README.md",
-      "line": 180,
+      "line": 236,
       "word": "longCode",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 245,
+      "line": 301,
       "word": "lt",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 183,
+      "line": 239,
       "word": "lutaml",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 12,
+      "line": 13,
       "word": "md",
       "count": 5
     },
     {
       "file": "./README.md",
-      "line": 316,
+      "line": 372,
       "word": "monde",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 101,
+      "line": 175,
+      "word": "ocr",
+      "count": 10
+    },
+    {
+      "file": "./README.md",
+      "line": 102,
       "word": "oiml",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 136,
+      "line": 137,
       "word": "onnxruntime",
       "count": 3
     },
     {
       "file": "./README.md",
-      "line": 13,
+      "line": 14,
       "word": "openapi",
       "count": 4
     },
     {
       "file": "./README.md",
-      "line": 31,
+      "line": 170,
+      "word": "postcorrect",
+      "count": 7
+    },
+    {
+      "file": "./README.md",
+      "line": 32,
       "word": "pre",
       "count": 7
     },
     {
       "file": "./README.md",
-      "line": 181,
+      "line": 237,
       "word": "preferredVariants",
       "count": 3
     },
     {
       "file": "./README.md",
-      "line": 241,
+      "line": 297,
       "word": "premiumHint",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 340,
+      "line": 401,
       "word": "pullPolicy",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 10,
+      "line": 11,
       "word": "py",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 245,
+      "line": 301,
       "word": "rb",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 71,
+      "line": 185,
+      "word": "realWordCorrections",
+      "count": 4
+    },
+    {
+      "file": "./README.md",
+      "line": 72,
       "word": "rerank",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 69,
+      "line": 70,
       "word": "reranked",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 43,
+      "line": 44,
       "word": "reranking",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 160,
+      "line": 176,
+      "word": "rn",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 161,
       "word": "ru",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 354,
+      "line": 415,
       "word": "sbom",
       "count": 2
     },
     {
       "file": "./README.md",
-      "line": 223,
+      "line": 279,
       "word": "shortMessage",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 275,
+      "line": 331,
       "word": "stderr",
       "count": 1
     },
     {
       "file": "./README.md",
-      "line": 106,
+      "line": 211,
+      "word": "symspell",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 189,
+      "word": "tokenCount",
+      "count": 3
+    },
+    {
+      "file": "./README.md",
+      "line": 171,
+      "word": "tokenisation",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 107,
       "word": "wcag",
+      "count": 1
+    },
+    {
+      "file": "./README.md",
+      "line": 175,
+      "word": "whitespace",
       "count": 1
     },
     {
       "file": "./README.md",
       "line": 198,
       "word": "wrold",
-      "count": 3
+      "count": 7
     },
     {
       "file": "./README.md",
-      "line": 13,
+      "line": 14,
       "word": "yaml",
       "count": 5
     },
